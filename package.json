@@ -8,6 +8,7 @@
         "url": "https://github.com/poiyomi/PoiyomiToonShader"
     },
     "changelogUrl": "https://www.poiyomi.com/changelog",
+    "documentationUrl": "https://www.poiyomi.com/intro",
     "gitDependencies": {},
     "vpmDependencies": {
         "com.poiyomi.thryeditor": ">=2.74.4"
