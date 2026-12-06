@@ -13,7 +13,6 @@ Material:
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
   m_InvalidKeywords:
-  - BSSBLOOMFOGTYPE_HEIGHT
   - POI_MATCAP0
   - VIGNETTE_MASKED
   - _LIGHTINGMODE_WRAPPED
@@ -39,6 +38,7 @@ Material:
     _LightingCapEnabled_isPreset: true
     _LightingCap_isPreset: true
     _LightingCastedShadows_isPreset: true
+    _LightingCleanCastedShadows_isPreset: true
     _LightingColorMode_isPreset: true
     _LightingDirectionMode_isPreset: true
     _LightingEnableLightVolumes_isPreset: true
@@ -47,13 +47,14 @@ Material:
     _LightingGradientStart_isPreset: true
     _LightingIgnoreAmbientColor_isPreset: true
     _LightingIndirectUsesNormals_isPreset: true
-    _LightingLightVolumesNormalBias_isPreset: true
+    _LightingLightVolumesSpecular_isPreset: true
     _LightingMapMode_isPreset: true
     _LightingMinLightBrightness_isPreset: true
     _LightingMirrorVertexLightingEnabled_isPreset: true
     _LightingMode_isPreset: true
     _LightingMonochromatic_isPreset: true
     _LightingShadowColor_isPreset: true
+    _LightingShadowSoftness_isPreset: true
     _LightingVertexLightingEnabled_isPreset: true
     _LightingWrappedColor_isPreset: true
     _LightingWrappedNormalization_isPreset: true
@@ -116,6 +117,10 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _AnisoColorMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _AnisotropyDirectionMap:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
@@ -315,7 +320,15 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _FlipbookMask1:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _FlipbookTexArray:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _FlipbookTexArray1:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
@@ -632,7 +645,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _TextGlyphs:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: bb52cc9d00ce83f49a4c555ae9ceeb45, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _ToonRamp:
@@ -656,6 +669,10 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _VertexGlitchMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _VertexGlitchingMask:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
@@ -687,6 +704,9 @@ Material:
     m_Floats:
     - GeometryShader_Enabled: 1
     - Instancing: 0
+    - LTCGI_Attribution: 0
+    - LTCGI_Warning: 0
+    - LVDesc: 0
     - Tessellation_Enabled: 1
     - VertexBasicsMaskUV: 0
     - _1st2nd_Shades_Feather: 0.0001
@@ -716,6 +736,7 @@ Material:
     - _ALDecalMidEmission: 0
     - _ALDecalMirrorBand: 0
     - _ALDecalMirroredUVMode: 0
+    - _ALDecalPositioningHelp: 0
     - _ALDecalRotation: 0
     - _ALDecalRotationSpeed: 0
     - _ALDecalShapeClip: 0
@@ -726,6 +747,7 @@ Material:
     - _ALDecalTrebleBoost: 1
     - _ALDecalUV: 0
     - _ALDecalUVMode: 0
+    - _ALDecalUseVideoEffects: 0
     - _ALDecalVolume: 0.5
     - _ALDecalVolumeClipMax: 1
     - _ALDecalVolumeClipMin: 0
@@ -827,8 +849,11 @@ Material:
     - _AnisoUseBaseColor: 0
     - _AnisoUseLightColor: 1
     - _Anisotropy: 0
+    - _AnisotropyDirectionEnabled: 0
+    - _AnisotropyDirectionMapUV: 0
     - _AnisotropyMapChannel: 0
     - _AnisotropyMapUV: 0
+    - _AnisotropyMapVertexColor: 0
     - _Ap_Rim2Light_FeatherOff: 0
     - _Ap_Rim2Light_Power: 0.1
     - _Ap_RimLight_FeatherOff: 0
@@ -838,6 +863,8 @@ Material:
     - _ApplySpecularFA: 1
     - _AudioLinkAnimToggle: 1
     - _AudioLinkBandOverridesEnabled: 0
+    - _AudioLinkDebugEnabled: 0
+    - _AudioLinkDebugVisualize: 0
     - _AudioLinkDecal0AlphaBand: 0
     - _AudioLinkDecal0ChannelSeparationBand: 0
     - _AudioLinkDecal0ColorOverrideBand: 0
@@ -901,13 +928,20 @@ Material:
     - _AudioLinkEmission3CenterOutDuration: 1
     - _AudioLinkEmission3CenterOutSize: 0
     - _AudioLinkFlipbookAlphaBand: 0
+    - _AudioLinkFlipbookAlphaBand1: 0
     - _AudioLinkFlipbookEmissionBand: 0
+    - _AudioLinkFlipbookEmissionBand1: 0
     - _AudioLinkFlipbookFrameBand: 0
+    - _AudioLinkFlipbookFrameBand1: 0
     - _AudioLinkFlipbookScaleBand: 0
+    - _AudioLinkFlipbookScaleBand1: 0
     - _AudioLinkHelp: 0
     - _AudioLinkOutlineColorBand: 0
     - _AudioLinkOutlineColorThemeIndex: 0
     - _AudioLinkOutlineEmissionBand: 0
+    - _AudioLinkOutlineHighlightColorBand: 0
+    - _AudioLinkOutlineHighlightColorThemeIndex: 0
+    - _AudioLinkOutlineHighlightEmissionBand: 0
     - _AudioLinkOutlineSizeBand: 0
     - _AudioLinkPathEmissionAddBandA: 0
     - _AudioLinkPathEmissionAddBandB: 0
@@ -985,12 +1019,16 @@ Material:
     - _BackFaceShiftColorSpace: 0
     - _BackFaceTextureUV: 0
     - _BackfaceReminder: 0
+    - _BacklightApplyGlobalMaskBlendType: 2
+    - _BacklightApplyGlobalMaskIndex: 0
     - _BacklightBackfaceMask: 1
     - _BacklightBlur: 0.05
     - _BacklightBorder: 0.35
     - _BacklightColorTexUV: 0
     - _BacklightDirectivity: 5
     - _BacklightEnabled: 0
+    - _BacklightGlobalMask: 0
+    - _BacklightGlobalMaskBlendType: 2
     - _BacklightMainStrength: 0
     - _BacklightNormalStrength: 1
     - _BacklightReceiveShadow: 1
@@ -1073,10 +1111,21 @@ Material:
     - _ClearcoatExposureOcclusion: 0
     - _ClearcoatFresnelStrength: 0.5
     - _ClothLerp: 0
+    - _ClothMaskGlobalMask: 0
+    - _ClothMaskGlobalMaskBlendType: 2
+    - _ClothMetallic: 0
+    - _ClothMetallicGlobalMask: 0
+    - _ClothMetallicGlobalMaskBlendType: 2
     - _ClothMetallicSmoothnessMapInvert: 0
     - _ClothMetallicSmoothnessMapUV: 0
+    - _ClothPBRInfo: 0
     - _ClothReflectance: 0.5
+    - _ClothReflectanceGlobalMask: 0
+    - _ClothReflectanceGlobalMaskBlendType: 2
+    - _ClothShadingWarning: 0
     - _ClothSmoothness: 0.5
+    - _ClothSmoothnessGlobalMask: 0
+    - _ClothSmoothnessGlobalMaskBlendType: 2
     - _ColorGradingToggle: 0
     - _ColorMask: 15
     - _ColorThemeIndex: 0
@@ -1115,6 +1164,7 @@ Material:
     - _CurvatureV: 0
     - _CustomColors: 0
     - _Cutoff: 0
+    - _DebugWarning: 0
     - _Decal0ApplyGlobalMaskBlendType: 0
     - _Decal0ApplyGlobalMaskIndex: 0
     - _Decal0AspectRatioMode: 0
@@ -1130,11 +1180,13 @@ Material:
     - _Decal0GlobalMaskBlendType: 2
     - _Decal0HueAngleStrength: 0
     - _Decal0MaskChannel: 0
+    - _Decal0OnOutlines: 0
     - _Decal0OnlyVideo: 0
     - _Decal0OverrideAlphaMode: 0
     - _Decal0PosHelp: 0
     - _Decal0TPSMaskStrength: 1
     - _Decal0UseDecalAlpha: 0
+    - _Decal0UseVideoEffects: 1
     - _Decal0VideoAspectFix: 0
     - _Decal0VideoEmissionStrength: 0
     - _Decal0VideoEnabled: 0
@@ -1154,11 +1206,13 @@ Material:
     - _Decal1GlobalMaskBlendType: 2
     - _Decal1HueAngleStrength: 0
     - _Decal1MaskChannel: 1
+    - _Decal1OnOutlines: 0
     - _Decal1OnlyVideo: 0
     - _Decal1OverrideAlphaMode: 0
     - _Decal1PosHelp: 0
     - _Decal1TPSMaskStrength: 1
     - _Decal1UseDecalAlpha: 0
+    - _Decal1UseVideoEffects: 1
     - _Decal1VideoAspectFix: 0
     - _Decal1VideoEmissionStrength: 0
     - _Decal1VideoEnabled: 0
@@ -1178,11 +1232,13 @@ Material:
     - _Decal2GlobalMaskBlendType: 2
     - _Decal2HueAngleStrength: 0
     - _Decal2MaskChannel: 2
+    - _Decal2OnOutlines: 0
     - _Decal2OnlyVideo: 0
     - _Decal2OverrideAlphaMode: 0
     - _Decal2PosHelp: 0
     - _Decal2TPSMaskStrength: 1
     - _Decal2UseDecalAlpha: 0
+    - _Decal2UseVideoEffects: 1
     - _Decal2VideoAspectFix: 0
     - _Decal2VideoEmissionStrength: 0
     - _Decal2VideoEnabled: 0
@@ -1202,11 +1258,13 @@ Material:
     - _Decal3GlobalMaskBlendType: 2
     - _Decal3HueAngleStrength: 0
     - _Decal3MaskChannel: 3
+    - _Decal3OnOutlines: 0
     - _Decal3OnlyVideo: 0
     - _Decal3OverrideAlphaMode: 0
     - _Decal3PosHelp: 0
     - _Decal3TPSMaskStrength: 1
     - _Decal3UseDecalAlpha: 0
+    - _Decal3UseVideoEffects: 1
     - _Decal3VideoAspectFix: 0
     - _Decal3VideoEmissionStrength: 0
     - _Decal3VideoEnabled: 0
@@ -1223,9 +1281,21 @@ Material:
     - _DecalBlendType1: 0
     - _DecalBlendType2: 0
     - _DecalBlendType3: 0
+    - _DecalBrightness: 0
+    - _DecalBrightness1: 0
+    - _DecalBrightness2: 0
+    - _DecalBrightness3: 0
+    - _DecalChromatize: 0
+    - _DecalChromatize1: 0
+    - _DecalChromatize2: 0
+    - _DecalChromatize3: 0
     - _DecalColor1ThemeIndex: 0
     - _DecalColor2ThemeIndex: 0
     - _DecalColor3ThemeIndex: 0
+    - _DecalColorAdjustEnabled: 0
+    - _DecalColorAdjustEnabled1: 0
+    - _DecalColorAdjustEnabled2: 0
+    - _DecalColorAdjustEnabled3: 0
     - _DecalColorThemeIndex: 0
     - _DecalEmissionStrength: 0
     - _DecalEmissionStrength1: 0
@@ -1235,6 +1305,10 @@ Material:
     - _DecalEnabled1: 0
     - _DecalEnabled2: 0
     - _DecalEnabled3: 0
+    - _DecalGamma: 1
+    - _DecalGamma1: 1
+    - _DecalGamma2: 1
+    - _DecalGamma3: 1
     - _DecalHueShift: 0
     - _DecalHueShift1: 0
     - _DecalHueShift2: 0
@@ -1284,6 +1358,10 @@ Material:
     - _DecalRotationSpeed1: 0
     - _DecalRotationSpeed2: 0
     - _DecalRotationSpeed3: 0
+    - _DecalSaturation: 0
+    - _DecalSaturation1: 0
+    - _DecalSaturation2: 0
+    - _DecalSaturation3: 0
     - _DecalSymmetryMode: 0
     - _DecalSymmetryMode1: 0
     - _DecalSymmetryMode2: 0
@@ -1334,6 +1412,7 @@ Material:
     - _DepthRimDepthThreshold: 0.25
     - _DepthRimEmission: 0
     - _DepthRimHideInShadow: 0
+    - _DepthRimIgnoreLighting: 0
     - _DepthRimLightDirMethod: 0
     - _DepthRimMaskChannel: 0
     - _DepthRimMaskUV: 0
@@ -1392,6 +1471,11 @@ Material:
     - _DissolveEdgeEnabled: 0
     - _DissolveEdgeFlip: 0
     - _DissolveEdgeGradient: 0
+    - _DissolveEdgeHueSelectOrShift: 1
+    - _DissolveEdgeHueShift: 0
+    - _DissolveEdgeHueShiftColorSpace: 0
+    - _DissolveEdgeHueShiftEnabled: 0
+    - _DissolveEdgeHueShiftSpeed: 0
     - _DissolveEdgeWidth: 0.025
     - _DissolveHueSelectOrShift: 1
     - _DissolveHueShift: 0
@@ -1512,6 +1596,7 @@ Material:
     - _EmissionColor2ThemeIndex: 0
     - _EmissionColor3ThemeIndex: 0
     - _EmissionColorThemeIndex: 0
+    - _EmissionFallbackHelp: 0
     - _EmissionFluorescence: 0
     - _EmissionFluorescence1: 0
     - _EmissionFluorescence2: 0
@@ -1584,6 +1669,10 @@ Material:
     - _EmissionStrength1: 0
     - _EmissionStrength2: 0
     - _EmissionStrength3: 0
+    - _EmissiveBlink_Duty: 0.5
+    - _EmissiveBlink_Duty1: 0.5
+    - _EmissiveBlink_Duty2: 0.5
+    - _EmissiveBlink_Duty3: 0.5
     - _EmissiveBlink_Max: 1
     - _EmissiveBlink_Max1: 1
     - _EmissiveBlink_Max2: 1
@@ -1592,6 +1681,10 @@ Material:
     - _EmissiveBlink_Min1: 0
     - _EmissiveBlink_Min2: 0
     - _EmissiveBlink_Min3: 0
+    - _EmissiveBlink_Mode: 0
+    - _EmissiveBlink_Mode1: 0
+    - _EmissiveBlink_Mode2: 0
+    - _EmissiveBlink_Mode3: 0
     - _EmissiveBlink_Velocity: 4
     - _EmissiveBlink_Velocity1: 4
     - _EmissiveBlink_Velocity2: 4
@@ -1624,6 +1717,7 @@ Material:
     - _EnableEmission3: 0
     - _EnableEnvironmentalRim: 0
     - _EnableFlipbook: 0
+    - _EnableFlipbook1: 0
     - _EnableGITDEmission: 0
     - _EnableGITDEmission1: 0
     - _EnableGITDEmission2: 0
@@ -1646,52 +1740,98 @@ Material:
     - _FFBFStencilHelp1: 0
     - _FXProximityColor: 0
     - _FXProximityColorBackFace: 0
+    - _FXProximityColorEdgeWidth: 0.05
     - _FXProximityColorMaxColorThemeIndex: 0
     - _FXProximityColorMaxDistance: 1
     - _FXProximityColorMinColorThemeIndex: 0
     - _FXProximityColorMinDistance: 0
+    - _FXProximityColorOverrideAlpha: 0
+    - _FXProximityColorOverrideColor: 1
+    - _FXProximityColorOverrideEmission: 0
+    - _FXProximityColorSolid: 0
     - _FXProximityColorType: 1
     - _FaceDiscardHeader: 0
+    - _FlatLightingInfo: 0
     - _FlipBackfaceNormals: 1
     - _FlipbookALColorOverrideBand: 0
+    - _FlipbookALColorOverrideBand1: 0
     - _FlipbookALColorOverrideEnabled: 0
+    - _FlipbookALColorOverrideEnabled1: 0
     - _FlipbookALColorOverrideThemeIndex: 0
+    - _FlipbookALColorOverrideThemeIndex1: 0
+    - _FlipbookAlpha: 1
+    - _FlipbookAlpha1: 1
     - _FlipbookAlphaControlsFinalAlpha: 0
+    - _FlipbookAlphaControlsFinalAlpha1: 0
     - _FlipbookAspectRatioMode: 0
+    - _FlipbookAspectRatioMode1: 0
     - _FlipbookBlendType: 0
+    - _FlipbookBlendType1: 0
     - _FlipbookChronoType: 0
+    - _FlipbookChronoType1: 0
     - _FlipbookChronotensityBand: 0
+    - _FlipbookChronotensityBand1: 0
     - _FlipbookChronotensityEnabled: 0
+    - _FlipbookChronotensityEnabled1: 0
     - _FlipbookChronotensitySpeed: 0
+    - _FlipbookChronotensitySpeed1: 0
     - _FlipbookColorReplaces: 0
+    - _FlipbookColorReplaces1: 0
     - _FlipbookColorThemeIndex: 0
+    - _FlipbookColorThemeIndex1: 0
     - _FlipbookCrossfadeEnabled: 0
+    - _FlipbookCrossfadeEnabled1: 0
     - _FlipbookCurrentFrame: 0
+    - _FlipbookCurrentFrame1: 0
     - _FlipbookEmissionStrength: 0
+    - _FlipbookEmissionStrength1: 0
     - _FlipbookEndFrame: 0
+    - _FlipbookEndFrame1: 0
     - _FlipbookFPS: 30
+    - _FlipbookFPS1: 30
     - _FlipbookFrameOffset: 0
+    - _FlipbookFrameOffset1: 0
     - _FlipbookHueSelectOrShift: 1
+    - _FlipbookHueSelectOrShift1: 1
     - _FlipbookHueShift: 0
+    - _FlipbookHueShift1: 0
     - _FlipbookHueShiftColorSpace: 0
+    - _FlipbookHueShiftColorSpace1: 0
     - _FlipbookHueShiftEnabled: 0
+    - _FlipbookHueShiftEnabled1: 0
     - _FlipbookHueShiftSpeed: 0
+    - _FlipbookHueShiftSpeed1: 0
     - _FlipbookIntensityControlsAlpha: 0
+    - _FlipbookIntensityControlsAlpha1: 0
     - _FlipbookManualFrameControl: 0
+    - _FlipbookManualFrameControl1: 0
     - _FlipbookMaskChannel: 0
+    - _FlipbookMaskChannel1: 0
     - _FlipbookMaskGlobalMask: 0
+    - _FlipbookMaskGlobalMask1: 0
     - _FlipbookMaskGlobalMaskBlendType: 2
+    - _FlipbookMaskGlobalMaskBlendType1: 2
     - _FlipbookMaskUV: 0
+    - _FlipbookMaskUV1: 0
     - _FlipbookMirroredUVMode: 0
+    - _FlipbookMirroredUVMode1: 0
     - _FlipbookPosHelp: 0
+    - _FlipbookPosHelp1: 0
     - _FlipbookReplace: 1
     - _FlipbookRotation: 0
+    - _FlipbookRotation1: 0
     - _FlipbookRotationSpeed: 0
+    - _FlipbookRotationSpeed1: 0
     - _FlipbookStartAndEnd: 0
+    - _FlipbookStartAndEnd1: 0
     - _FlipbookStartFrame: 0
+    - _FlipbookStartFrame1: 0
     - _FlipbookSymmetryMode: 0
+    - _FlipbookSymmetryMode1: 0
     - _FlipbookTexArrayUV: 0
+    - _FlipbookTexArrayUV1: 0
     - _FlipbookTiled: 0
+    - _FlipbookTiled1: 0
     - _FogHeightOffset: 0
     - _FogHeightScale: 1
     - _FogScale: 1
@@ -1773,6 +1913,7 @@ Material:
     - _GlitterRandomColors: 0
     - _GlitterRandomLocation: 1
     - _GlitterRandomRotation: 0
+    - _GlitterRandomRotationDirection: 0
     - _GlitterRandomSize: 0
     - _GlitterScaleWithLighting: 0
     - _GlitterShape: 0
@@ -2128,7 +2269,9 @@ Material:
     - _LightingAdditiveType: 1
     - _LightingCap: 1
     - _LightingCapEnabled: 1
+    - _LightingCapLuminance: 0
     - _LightingCastedShadows: 0
+    - _LightingCleanCastedShadows: 0
     - _LightingColorMode: 0
     - _LightingDebugVisualize: 0
     - _LightingDetailShadowMapsUV: 0
@@ -2145,6 +2288,7 @@ Material:
     - _LightingIgnoreAmbientColor: 1
     - _LightingIndirectUsesNormals: 0
     - _LightingLightVolumesNormalBias: 0
+    - _LightingLightVolumesSpecular: 0
     - _LightingMapMode: 0
     - _LightingMinLightBrightness: 0
     - _LightingMirrorVertexLightingEnabled: 1
@@ -2156,6 +2300,7 @@ Material:
     - _LightingShadowMaskStrengthG: 0
     - _LightingShadowMaskStrengthR: 1
     - _LightingShadowMasksUV: 0
+    - _LightingShadowSoftness: 0
     - _LightingVertexLightingEnabled: 1
     - _LightingViewDirOffsetPitch: 0
     - _LightingViewDirOffsetYaw: 0
@@ -2192,11 +2337,13 @@ Material:
     - _MainBrightnessGlobalMask: 0
     - _MainBrightnessGlobalMaskBlendType: 2
     - _MainChromatize: 0
+    - _MainColorAdjustClamp: 1
     - _MainColorAdjustTextureUV: 0
     - _MainColorAdjustToggle: 0
     - _MainGamma: 1
     - _MainGammaGlobalMask: 0
     - _MainGammaGlobalMaskBlendType: 2
+    - _MainGradationMaskChannel: 0
     - _MainGradationStrength: 0
     - _MainHueALCTEnabled: 0
     - _MainHueALMotionSpeed: 1
@@ -2219,6 +2366,10 @@ Material:
     - _MainVertexColoring: 0
     - _MainVertexColoringEnabled: 0
     - _MainVertexColoringLinearSpace: 1
+    - _MatCap2ndVRParallaxStrength: 1
+    - _MatCap3rdVRParallaxStrength: 1
+    - _MatCap4thVRParallaxStrength: 1
+    - _MatCapVRParallaxStrength: 1
     - _Matcap0ALAlphaAddBand: 0
     - _Matcap0ALChronoPanBand: 0
     - _Matcap0ALChronoPanSpeed: 0
@@ -2298,6 +2449,7 @@ Material:
     - _Matcap2Replace: 0
     - _Matcap2Rotation: 0
     - _Matcap2Screen: 0
+    - _Matcap2ShowInOutline: 0
     - _Matcap2Smoothness: 1
     - _Matcap2TPSDepthEnabled: 0
     - _Matcap2TPSMaskStrength: 1
@@ -2353,6 +2505,7 @@ Material:
     - _Matcap3Replace: 0
     - _Matcap3Rotation: 0
     - _Matcap3Screen: 0
+    - _Matcap3ShowInOutline: 0
     - _Matcap3Smoothness: 1
     - _Matcap3TPSDepthEnabled: 0
     - _Matcap3TPSMaskStrength: 1
@@ -2395,6 +2548,7 @@ Material:
     - _Matcap4Replace: 0
     - _Matcap4Rotation: 0
     - _Matcap4Screen: 0
+    - _Matcap4ShowInOutline: 0
     - _Matcap4Smoothness: 1
     - _Matcap4TPSDepthEnabled: 0
     - _Matcap4TPSMaskStrength: 1
@@ -2434,12 +2588,14 @@ Material:
     - _MatcapReplace: 0
     - _MatcapRotation: 0
     - _MatcapScreen: 1
+    - _MatcapShowInOutline: 0
     - _MatcapSmoothness: 1
     - _MatcapTPSDepthEnabled: 0
     - _MatcapTPSMaskStrength: 1
     - _MatcapUVMode: 2
     - _MatcapUVToBlend: 0
     - _Metallic: 0
+    - _MetallicGlossMapUV: 0
     - _Mirror: 0
     - _MirrorColorThemeIndex: 0
     - _MirrorTextureBlendType: 0
@@ -2506,6 +2662,14 @@ Material:
     - _OutlineFixWidth: 0.5
     - _OutlineFixedSize: 1
     - _OutlineGamma: 1
+    - _OutlineHighlightALColorEnabled: 0
+    - _OutlineHighlightApplyTex: 0
+    - _OutlineHighlightBlur: 0.1
+    - _OutlineHighlightBorder: 0.85
+    - _OutlineHighlightColorThemeIndex: 0
+    - _OutlineHighlightEmission: 0
+    - _OutlineHighlightEnabled: 0
+    - _OutlineHighlightReceiveShadow: 0
     - _OutlineHue: 0
     - _OutlineHueOffsetSpeed: 0
     - _OutlineHueShift: 0
@@ -2521,19 +2685,29 @@ Material:
     - _OutlineSpace: 0
     - _OutlineSrcBlend: 1
     - _OutlineSrcBlendAlpha: 1
+    - _OutlineStencilBackCheckResult: 0
     - _OutlineStencilBackCompareFunction: 8
     - _OutlineStencilBackFailOp: 0
     - _OutlineStencilBackPassOp: 0
+    - _OutlineStencilBackSummaryNote: 0
     - _OutlineStencilBackZFailOp: 0
+    - _OutlineStencilBufferValue: 0
+    - _OutlineStencilCheckFailed: 0
+    - _OutlineStencilCheckPassed: 0
+    - _OutlineStencilCheckResult: 0
     - _OutlineStencilCompareFunction: 8
     - _OutlineStencilFailOp: 0
+    - _OutlineStencilFrontCheckResult: 0
     - _OutlineStencilFrontCompareFunction: 8
     - _OutlineStencilFrontFailOp: 0
     - _OutlineStencilFrontPassOp: 0
+    - _OutlineStencilFrontSummaryNote: 0
     - _OutlineStencilFrontZFailOp: 0
+    - _OutlineStencilIsOccluded: 0
     - _OutlineStencilPassOp: 0
     - _OutlineStencilReadMask: 255
     - _OutlineStencilRef: 0
+    - _OutlineStencilSummaryNote: 0
     - _OutlineStencilType: 0
     - _OutlineStencilWriteMask: 255
     - _OutlineStencilZFailOp: 0
@@ -2561,7 +2735,10 @@ Material:
     - _PPHDR: 0
     - _PPHelp: 0
     - _PPHue: 0
+    - _PPHueOffset: 0
+    - _PPHueOffsetMask: 0
     - _PPHueShiftColorSpace: 0
+    - _PPHueSpeed: 0
     - _PPLightingAddition: 0
     - _PPLightingMultiplier: 1
     - _PPLightness: 0
@@ -2577,6 +2754,26 @@ Material:
     - _ParallaxAnisotropyScale: 1
     - _ParallaxBinarySteps: 8
     - _ParallaxConeRatio: 1
+    - _ParallaxInternalALEmissionBand: 0
+    - _ParallaxInternalALHistoryBand: 0
+    - _ParallaxInternalALHistoryColorThemeIndex: 0
+    - _ParallaxInternalALHistoryDepth: 64
+    - _ParallaxInternalALHistoryEmission: 1
+    - _ParallaxInternalALHistoryEnabled: 0
+    - _ParallaxInternalALHueShiftBand: 0
+    - _ParallaxInternalALHueShiftSpeed: 0
+    - _ParallaxInternalALHueShiftType: 0
+    - _ParallaxInternalALMaxColorOverrideBand: 0
+    - _ParallaxInternalALMaxColorOverrideEnabled: 0
+    - _ParallaxInternalALMaxColorOverrideThemeIndex: 0
+    - _ParallaxInternalALMaxDepthBand: 0
+    - _ParallaxInternalALMinColorOverrideBand: 0
+    - _ParallaxInternalALMinColorOverrideEnabled: 0
+    - _ParallaxInternalALMinColorOverrideThemeIndex: 0
+    - _ParallaxInternalALMinDepthBand: 0
+    - _ParallaxInternalALPanBand: 0
+    - _ParallaxInternalALPanType: 0
+    - _ParallaxInternalAudioLinkEnabled: 0
     - _ParallaxInternalBlendMode: 0
     - _ParallaxInternalHeightFromAlpha: 0
     - _ParallaxInternalHeightmapMode: 0
@@ -2587,18 +2784,23 @@ Material:
     - _ParallaxInternalHueShiftPerLevel: 0
     - _ParallaxInternalHueShiftSpeed: 0
     - _ParallaxInternalIterations: 4
+    - _ParallaxInternalIterationsMin: 1
     - _ParallaxInternalMapMaskChannel: 0
     - _ParallaxInternalMapMaskGlobalMask: 0
     - _ParallaxInternalMapMaskGlobalMaskBlendType: 2
     - _ParallaxInternalMapMaskInvert: 0
     - _ParallaxInternalMapMaskUV: 0
+    - _ParallaxInternalMapUV: 0
     - _ParallaxInternalMaxColorThemeIndex: 0
     - _ParallaxInternalMaxDepth: 0.1
     - _ParallaxInternalMaxFade: 0.1
     - _ParallaxInternalMinColorThemeIndex: 0
     - _ParallaxInternalMinDepth: 0
     - _ParallaxInternalMinFade: 1
+    - _ParallaxInternalPosHelp: 0
+    - _ParallaxInternalRotation: 0
     - _ParallaxInternalSurfaceBlendMode: 8
+    - _ParallaxInternalTiled: 1
     - _ParallaxMipBias: 0
     - _ParallaxRelaxedCone: 1
     - _ParallaxUV: 0
@@ -2643,6 +2845,14 @@ Material:
     - _PathColorBThemeIndex: 0
     - _PathColorGThemeIndex: 0
     - _PathColorRThemeIndex: 0
+    - _PathGlobalMaskA: 0
+    - _PathGlobalMaskABlendType: 2
+    - _PathGlobalMaskB: 0
+    - _PathGlobalMaskBBlendType: 2
+    - _PathGlobalMaskG: 0
+    - _PathGlobalMaskGBlendType: 2
+    - _PathGlobalMaskR: 0
+    - _PathGlobalMaskRBlendType: 2
     - _PathGradientType: 0
     - _PathPointSampling: 1
     - _PathSource: 0
@@ -2741,6 +2951,7 @@ Material:
     - _ReflectionAnisotropicStretch: 1
     - _ReflectionApplyTransparency: 1
     - _ReflectionBlendMode: 1
+    - _ReflectionColorTexUV: 0
     - _ReflectionCubeEnableLighting: 1
     - _ReflectionCubeOverride: 0
     - _ReflectionNormalStrength: 1
@@ -2905,6 +3116,7 @@ Material:
     - _RimWidth: 0.8
     - _RoughnessAnisotropy: 1
     - _SDFBlur: 0.1
+    - _SDFNote: 0
     - _SDFShadingTextureUV: 0
     - _SFExposureOcclusion: 0
     - _SSIgnoreCastedShadows: 0
@@ -2937,8 +3149,10 @@ Material:
     - _ShadingEnabled: 1
     - _ShadingRampedLightMapApplyGlobalMaskBlendType: 2
     - _ShadingRampedLightMapApplyGlobalMaskIndex: 0
+    - _ShadingRampedLightMapApplyGlobalMaskStrength: 1
     - _ShadingRampedLightMapInverseApplyGlobalMaskBlendType: 2
     - _ShadingRampedLightMapInverseApplyGlobalMaskIndex: 0
+    - _ShadingRampedLightMapInverseApplyGlobalMaskStrength: 1
     - _ShadingShadeMapBlendType: 0
     - _Shadow2ndBlur: 0.3
     - _Shadow2ndBorder: 0.5
@@ -2955,7 +3169,14 @@ Material:
     - _ShadowBlur: 0.1
     - _ShadowBorder: 0.5
     - _ShadowBorderMapToggle: 0
+    - _ShadowBorderMaskGlobalMask: 0
+    - _ShadowBorderMaskGlobalMaskBlendType: 2
     - _ShadowBorderMaskLOD: 0
+    - _ShadowBorderMaskMode: 0
+    - _ShadowBorderMaskStrengthA: 0
+    - _ShadowBorderMaskStrengthB: 0
+    - _ShadowBorderMaskStrengthG: 0
+    - _ShadowBorderMaskStrengthR: 1
     - _ShadowBorderMaskUV: 0
     - _ShadowBorderRange: 0
     - _ShadowColorTexAddition: 0
@@ -2971,10 +3192,13 @@ Material:
     - _ShadowReceive: 0
     - _ShadowStrength: 0.875
     - _ShadowStrengthMaskUV: 0
+    - _SkinDiffuseSoftnessEnabled: 0
+    - _SkinScatteringStability: 0
     - _SkinThicknessMapInvert: 0
     - _SkinThicknessMapUV: 0
     - _SkinThicknessPower: 1
     - _Smoothness: 1
+    - _SmoothnessTexUV: 0
     - _SmoothnessTextureChannel: 0
     - _Specular2ndLayer: 0
     - _SpecularBlur: 0
@@ -2988,19 +3212,29 @@ Material:
     - _SrcBlendAlpha: 1
     - _SssBumpBlur: 0.7
     - _SssScale: 1
+    - _StencilBackCheckResult: 0
     - _StencilBackCompareFunction: 8
     - _StencilBackFailOp: 0
     - _StencilBackPassOp: 0
+    - _StencilBackSummaryNote: 0
     - _StencilBackZFailOp: 0
+    - _StencilBufferValue: 0
+    - _StencilCheckFailed: 0
+    - _StencilCheckPassed: 0
+    - _StencilCheckResult: 0
     - _StencilCompareFunction: 8
     - _StencilFailOp: 0
+    - _StencilFrontCheckResult: 0
     - _StencilFrontCompareFunction: 8
     - _StencilFrontFailOp: 0
     - _StencilFrontPassOp: 0
+    - _StencilFrontSummaryNote: 0
     - _StencilFrontZFailOp: 0
+    - _StencilIsOccluded: 0
     - _StencilPassOp: 0
     - _StencilReadMask: 255
     - _StencilRef: 0
+    - _StencilSummaryNote: 0
     - _StencilType: 0
     - _StencilWriteMask: 255
     - _StencilZFailOp: 0
@@ -3021,12 +3255,18 @@ Material:
     - _StylizedSpecularNormalStrength: 1
     - _StylizedSpecularStrength: 1
     - _SubsurfaceScattering: 0
+    - _TextBevelEnabled: 0
+    - _TextBevelLightAngle: 135
+    - _TextBevelStrength: 1
+    - _TextBevelWidth: 0.25
     - _TextEnabled: 0
     - _TextFPSColorThemeIndex: 0
     - _TextFPSEmissionStrength: 0
     - _TextFPSEnabled: 0
     - _TextFPSRotation: 0
     - _TextFPSUV: 0
+    - _TextHollowEnabled: 0
+    - _TextHollowWidth: 0.15
     - _TextNumericColorThemeIndex: 0
     - _TextNumericDecimalDigits: 0
     - _TextNumericEmissionStrength: 0
@@ -3042,11 +3282,25 @@ Material:
     - _TextPositionEnabled: 0
     - _TextPositionRotation: 0
     - _TextPositionUV: 0
+    - _TextShadowColorThemeIndex: 0
+    - _TextShadowEmissionStrength: 0
+    - _TextShadowEnabled: 0
+    - _TextShadowSize: 0.3
+    - _TextShadowSoftness: 1
+    - _TextThiccness: 0
     - _TextTimeColorThemeIndex: 0
     - _TextTimeEmissionStrength: 0
     - _TextTimeEnabled: 0
     - _TextTimeRotation: 0
     - _TextTimeUV: 0
+    - _TextUTCTimeColorThemeIndex: 0
+    - _TextUTCTimeEmissionStrength: 0
+    - _TextUTCTimeEnabled: 0
+    - _TextUTCTimeFormat: 0
+    - _TextUTCTimeRotation: 0
+    - _TextUTCTimeUV: 0
+    - _TextUTCTimeZone: 0
+    - _TextUTCTimeZoneOffset: 0
     - _ToonRampCount: 1
     - _ToonRampUVSelector: 1
     - _TruchetALAlphaBand: 0
@@ -3163,7 +3417,9 @@ Material:
     - _UzumoreBias: 0.001
     - _UzumoreCategoryToggle: 0
     - _UzumoreEnabled: 1
+    - _UzumoreMaskChannel: 3
     - _UzumoreMaskUV: 3
+    - _UzumoreObjectScale: 1
     - _VertexAudioLinkEnabled: 0
     - _VertexBarrelAlpha: 0
     - _VertexBarrelHeight: 0
@@ -3178,10 +3434,12 @@ Material:
     - _VertexGlitchMirrorEnable: 0
     - _VertexGlitchStrength: 1
     - _VertexGlitchThreshold: 1
+    - _VertexGlitchUseMap: 0
     - _VertexGlitchingAudioLinkBand: 0
     - _VertexGlitchingAudioLinkEnabled: 0
     - _VertexGlitchingAudiolinkOverride: 1
     - _VertexGlitchingEnabled: 0
+    - _VertexGlitchingMaskUV: 0
     - _VertexGlitchingUseTexture: 0
     - _VertexLocalRotationALBandX: 0
     - _VertexLocalRotationALBandY: 0
@@ -3245,6 +3503,8 @@ Material:
     - _VideoContrast: 0
     - _VideoEffectsEnable: 0
     - _VideoEmissionEnabled: 1
+    - _VideoGlobalMask: 0
+    - _VideoGlobalMaskBlendType: 2
     - _VideoMaskTextureChannel: 0
     - _VideoMaskTextureUV: 0
     - _VideoPixelTextureUV: 0
@@ -3277,6 +3537,7 @@ Material:
     - _VoronoiScale: 5
     - _VoronoiSpace: 0
     - _VoronoiType: 1
+    - _VoronoiUV: 0
     - _ZClip: 1
     - _ZTest: 4
     - _ZWrite: 1
@@ -3310,11 +3571,14 @@ Material:
     - m_end_Decal3: 0
     - m_end_Decal3AudioLink: 0
     - m_end_DecalSection: 0
+    - m_end_DecalSection__3: 0
     - m_end_DepthBulge: 0
     - m_end_DetailOptions: 0
     - m_end_DistortionAudioLink: 0
+    - m_end_EmissionSection__3: 0
     - m_end_FXProximityColor: 0
     - m_end_FlipbookAudioLink: 0
+    - m_end_FlipbookSection__1: 0
     - m_end_GlobalMask: 0
     - m_end_GlobalMaskDistanceM_0: 0
     - m_end_GlobalMaskDistanceM_1: 0
@@ -3352,7 +3616,9 @@ Material:
     - m_end_Matcap4: 0
     - m_end_MatcapSection: 0
     - m_end_OutlineAudioLink: 0
+    - m_end_OutlineRenderingOptions: 0
     - m_end_OutlineStencil: 0
+    - m_end_OutlineStencilCalculator: 0
     - m_end_OutlineStencilPassBackOptions: 0
     - m_end_OutlineStencilPassFrontOptions: 0
     - m_end_PPAnimations: 0
@@ -3368,15 +3634,18 @@ Material:
     - m_end_Rim2AudioLink: 0
     - m_end_RimAudioLink: 0
     - m_end_RimLightSection: 0
+    - m_end_StencilCalculator: 0
     - m_end_StencilPassBackOptions: 0
     - m_end_StencilPassFrontOptions: 0
     - m_end_StencilPassOptions: 0
     - m_end_Stochastic: 0
     - m_end_Text: 0
+    - m_end_TextEffects: 0
     - m_end_TextFPS: 0
     - m_end_TextInstanceTime: 0
     - m_end_TextNumeric: 0
     - m_end_TextPosition: 0
+    - m_end_TextUTCTime: 0
     - m_end_TruchetAudioLink: 0
     - m_end_Uzumore: 0
     - m_end_VoronoiAudioLink: 0
@@ -3399,6 +3668,7 @@ Material:
     - m_end_emission3Options: 0
     - m_end_emissionOptions: 0
     - m_end_flipBook: 0
+    - m_end_flipBook1: 0
     - m_end_glitter: 0
     - m_end_internalparallax: 0
     - m_end_matcap: 0
@@ -3431,6 +3701,7 @@ Material:
     - m_lightingCategory: 1
     - m_mainCategory: 0
     - m_modifierCategory: 0
+    - m_raymarchingCategory: 0
     - m_renderingCategory: 0
     - m_specialFXCategory: 0
     - m_start_ALDecalSpectrum: 0
@@ -3456,8 +3727,10 @@ Material:
     - m_start_DepthBulge: 0
     - m_start_DetailOptions: 0
     - m_start_DistortionAudioLink: 0
+    - m_start_EmissionSection: 0
     - m_start_FXProximityColor: 0
     - m_start_FlipbookAudioLink: 0
+    - m_start_FlipbookSection: 0
     - m_start_GlobalMask: 0
     - m_start_GlobalMaskDistanceM_0: 0
     - m_start_GlobalMaskDistanceM_1: 0
@@ -3495,7 +3768,9 @@ Material:
     - m_start_Matcap4: 0
     - m_start_MatcapSection: 1
     - m_start_OutlineAudioLink: 0
+    - m_start_OutlineRenderingOptions: 0
     - m_start_OutlineStencil: 0
+    - m_start_OutlineStencilCalculator: 0
     - m_start_OutlineStencilPassBackOptions: 0
     - m_start_OutlineStencilPassFrontOptions: 0
     - m_start_PPAnimations: 0
@@ -3511,15 +3786,18 @@ Material:
     - m_start_Rim2AudioLink: 0
     - m_start_RimAudioLink: 0
     - m_start_RimLightSection: 0
+    - m_start_StencilCalculator: 0
     - m_start_StencilPassBackOptions: 0
     - m_start_StencilPassFrontOptions: 0
     - m_start_StencilPassOptions: 0
     - m_start_Stochastic: 0
     - m_start_Text: 0
+    - m_start_TextEffects: 0
     - m_start_TextFPS: 0
     - m_start_TextInstanceTime: 0
     - m_start_TextNumeric: 0
     - m_start_TextPosition: 0
+    - m_start_TextUTCTime: 0
     - m_start_TruchetAudioLink: 0
     - m_start_Uzumore: 0
     - m_start_VoronoiAudioLink: 0
@@ -3542,6 +3820,7 @@ Material:
     - m_start_emission3Options: 0
     - m_start_emissionOptions: 0
     - m_start_flipBook: 0
+    - m_start_flipBook1: 0
     - m_start_glitter: 0
     - m_start_internalparallax: 0
     - m_start_matcap: 1
@@ -3581,6 +3860,7 @@ Material:
     - s_end_ALDecalSpectrumOptions: 0
     - s_end_ALVertexGlitching: 0
     - s_end_ALVertexLookAtAL: 0
+    - s_end_ALVolumeColorsAndBlending: 0
     - s_end_AlphaAdvanced: 0
     - s_end_AlphaAngular: 0
     - s_end_AlphaDistanceFade: 0
@@ -3592,33 +3872,51 @@ Material:
     - s_end_AudioLinkBandOverrides: 0
     - s_end_AudioLinkVoronoiInnerColorOverride: 0
     - s_end_AudioLinkVoronoiOuterColorOverride: 0
+    - s_end_BLMFour: 0
+    - s_end_BLMOne: 0
+    - s_end_BLMThree: 0
+    - s_end_BLMTwo: 0
     - s_end_BRDFTPSMaskGroup: 0
     - s_end_BackFaceHueShift: 0
     - s_end_BackfaceMods: 0
     - s_end_BasicDissolve: 0
     - s_end_CCopt: 1
     - s_end_CRT: 0
+    - s_end_CameraVisibilityVRC: 0
     - s_end_CenterOutDissolve: 0
     - s_end_ClearCoatTPSMaskGroup: 0
+    - s_end_ClothGlobalMask: 0
     - s_end_ColorAdjustColorGrading: 0
     - s_end_ContinuousAnimation: 0
     - s_end_CubeMapColorAdjust: 0
     - s_end_CubeMapMasking: 0
+    - s_end_Decal0AudioLink: 0
     - s_end_Decal0ChannelSeparation: 0
+    - s_end_Decal0ColorAdjust: 0
     - s_end_Decal0GlobalMasking: 0
     - s_end_Decal0HueShift: 0
+    - s_end_Decal0Position: 0
     - s_end_Decal0Video: 0
+    - s_end_Decal1AudioLink: 0
     - s_end_Decal1ChannelSeparation: 0
+    - s_end_Decal1ColorAdjust: 0
     - s_end_Decal1GlobalMasking: 0
     - s_end_Decal1HueShift: 0
+    - s_end_Decal1Position: 0
     - s_end_Decal1Video: 0
+    - s_end_Decal2AudioLink: 0
     - s_end_Decal2ChannelSeparation: 0
+    - s_end_Decal2ColorAdjust: 0
     - s_end_Decal2GlobalMasking: 0
     - s_end_Decal2HueShift: 0
+    - s_end_Decal2Position: 0
     - s_end_Decal2Video: 0
+    - s_end_Decal3AudioLink: 0
     - s_end_Decal3ChannelSeparation: 0
+    - s_end_Decal3ColorAdjust: 0
     - s_end_Decal3GlobalMasking: 0
     - s_end_Decal3HueShift: 0
+    - s_end_Decal3Position: 0
     - s_end_Decal3Video: 0
     - s_end_DecalTPSMaskGroup: 0
     - s_end_DepthAlpha: 0
@@ -3639,18 +3937,22 @@ Material:
     - s_end_EmissionAL0COut: 0
     - s_end_EmissionAL0ColorOverride: 0
     - s_end_EmissionAL0Multiply: 0
+    - s_end_EmissionAL0Section: 0
     - s_end_EmissionAL1Add: 0
     - s_end_EmissionAL1COut: 0
     - s_end_EmissionAL1ColorOverride: 0
     - s_end_EmissionAL1Multiply: 0
+    - s_end_EmissionAL1Section: 0
     - s_end_EmissionAL2Add: 0
     - s_end_EmissionAL2COut: 0
     - s_end_EmissionAL2ColorOverride: 0
     - s_end_EmissionAL2Multiply: 0
+    - s_end_EmissionAL2Section: 0
     - s_end_EmissionAL3Add: 0
     - s_end_EmissionAL3COut: 0
     - s_end_EmissionAL3ColorOverride: 0
     - s_end_EmissionAL3Multiply: 0
+    - s_end_EmissionAL3Section: 0
     - s_end_EmissionBlinking0: 0
     - s_end_EmissionBlinking1: 0
     - s_end_EmissionBlinking2: 0
@@ -3667,17 +3969,25 @@ Material:
     - s_end_EmissionLightBased1: 0
     - s_end_EmissionLightBased2: 0
     - s_end_EmissionLightBased3: 0
+    - s_end_FXProximityColorOverride: 0
+    - s_end_FXProximityColorTransition: 0
     - s_end_FixedRimBlending: 0
     - s_end_FixedRimColor: 0
     - s_end_FixedRimLightDir: 0
     - s_end_FixedRimMasking: 0
     - s_end_FixedRimShapeControl: 0
     - s_end_FlipbookALColorOverrideEnabled: 0
+    - s_end_FlipbookAudioLink: 0
+    - s_end_FlipbookAudioLink1: 0
     - s_end_FlipbookChronotensityEnabled: 0
     - s_end_FlipbookCrossfade: 0
+    - s_end_FlipbookCrossfade1: 0
     - s_end_FlipbookHueShift: 0
+    - s_end_FlipbookHueShift1: 0
     - s_end_FlipbookManualFrameControl: 0
+    - s_end_FlipbookManualFrameControl1: 0
     - s_end_FlipbookStartAndEnd: 0
+    - s_end_FlipbookStartAndEnd1: 0
     - s_end_Gameboy: 0
     - s_end_GlitterAudioLink: 0
     - s_end_GlitterColorAndShape: 0
@@ -3694,6 +4004,7 @@ Material:
     - s_end_LightDataAddPass: 1
     - s_end_LightDataBasePass: 1
     - s_end_LightDataDebug: 0
+    - s_end_LightDataLightVolumes: 1
     - s_end_LightDataSDF: 1
     - s_end_LookAtAlphaMask: 0
     - s_end_LookAtBlueMask: 0
@@ -3734,6 +4045,7 @@ Material:
     - s_end_MatcapSmoothness: 0
     - s_end_MatcapTPSMaskGroup: 0
     - s_end_MirrorTexture: 0
+    - s_end_MirrorVisibilityVRC: 0
     - s_end_MultilayerMath1stLayer: 1
     - s_end_MultilayerMath2ndLayer: 0
     - s_end_MultilayerMath3rdLayer: 0
@@ -3741,17 +4053,28 @@ Material:
     - s_end_MultilayerMathBorderMap: 1
     - s_end_MultilayerShadowMap: 0
     - s_end_OutlineAlphaDistanceFade: 0
+    - s_end_OutlineAudioLink: 0
     - s_end_OutlineColorAdjust: 0
     - s_end_OutlineFixedSize: 0
+    - s_end_OutlineHighlight: 0
     - s_end_OutlineLighting: 0
     - s_end_OutlineRenderingOptions: 0
+    - s_end_OutlineStencilCalcBack: 0
+    - s_end_OutlineStencilCalcFront: 0
+    - s_end_OutlineStencilCalcSimple: 0
+    - s_end_OutlineStencilPassBackOptions: 0
+    - s_end_OutlineStencilPassFrontOptions: 0
     - s_end_OutlineZOffset: 0
     - s_end_PBRSecondSpecular: 0
     - s_end_PBRSplitMaskSample: 0
+    - s_end_PPColorAdjust: 0
+    - s_end_PPHueShift: 0
     - s_end_PPPosterization: 0
+    - s_end_ParallaxInternalAudioLink: 0
     - s_end_ParallaxInternalHueShift: 0
     - s_end_ParallaxInternalLayerColoring: 0
     - s_end_ParallaxInternalLayerControls: 0
+    - s_end_ParallaxInternalPositioning: 0
     - s_end_PathALAutoCorrelatorMenu: 0
     - s_end_PathALChronoMenu: 0
     - s_end_PathALColorChordMenu: 0
@@ -3760,7 +4083,9 @@ Material:
     - s_end_PathALTimeOffsetMenu: 0
     - s_end_PathALWidthOffsetMenu: 0
     - s_end_PathAppearance: 0
+    - s_end_PathAudioLink: 0
     - s_end_PathColors: 0
+    - s_end_PathGlobalMasks: 0
     - s_end_PathRemapping: 0
     - s_end_PathSourceDirections: 0
     - s_end_PathTypes: 0
@@ -3768,10 +4093,13 @@ Material:
     - s_end_PoiSkinPigment: 0
     - s_end_PoiSkinTan: 0
     - s_end_Positioning: 0
+    - s_end_Positioning1: 0
     - s_end_RGBAlpha: 0
     - s_end_RGBBlue: 0
     - s_end_RGBGreen: 0
     - s_end_RGBRed: 0
+    - s_end_Rim2AudioLink: 0
+    - s_end_RimAudioLink: 0
     - s_end_RimLight0Color: 0
     - s_end_RimLight0GlobalMasking: 0
     - s_end_RimLight0HueShift: 0
@@ -3791,17 +4119,41 @@ Material:
     - s_end_ScrollingEmission3: 0
     - s_end_ShadingAddPass: 0
     - s_end_ShadingGlobalMask: 0
+    - s_end_Smoothing: 0
     - s_end_SphericalDissolve: 0
+    - s_end_StencilCalcBack: 0
+    - s_end_StencilCalcFront: 0
+    - s_end_StencilCalcSimple: 0
+    - s_end_StencilPassBackOptions: 0
+    - s_end_StencilPassFrontOptions: 0
     - s_end_StylizedReflectionMode0: 1
     - s_end_StylizedReflectionMode1: 1
     - s_end_StylizedSpecularAdvanced: 0
     - s_end_StylizedSpecularLayer0: 0
     - s_end_StylizedSpecularLayer1: 0
+    - s_end_TextBevel: 0
+    - s_end_TextFPSColor: 0
+    - s_end_TextFPSTransform: 0
+    - s_end_TextHollow: 0
+    - s_end_TextNumericColor: 0
+    - s_end_TextNumericTransform: 0
+    - s_end_TextNumericValue: 0
+    - s_end_TextPositionColor: 0
+    - s_end_TextPositionTransform: 0
+    - s_end_TextShadow: 0
+    - s_end_TextTimeColor: 0
+    - s_end_TextTimeTransform: 0
+    - s_end_TextUTCTimeColor: 0
+    - s_end_TextUTCTimeTransform: 0
     - s_end_TimingOptions: 0
     - s_end_TruchetALAlpha: 0
     - s_end_TruchetALEmission: 0
+    - s_end_TruchetAlpha: 0
+    - s_end_TruchetAudioLink: 0
     - s_end_TruchetChronoPan: 0
     - s_end_TruchetColorOverride: 0
+    - s_end_TruchetMasking: 0
+    - s_end_TruchetPattern: 0
     - s_end_UVTileDissolve: 0
     - s_end_UVTileDissolveRow0: 0
     - s_end_UVTileDissolveRow1: 0
@@ -3818,8 +4170,21 @@ Material:
     - s_end_VertexTornadoMode: 0
     - s_end_VertexWind: 0
     - s_end_VideoSettings: 0
+    - s_end_VoronoiAudioLink: 0
+    - s_end_VoronoiColors: 0
+    - s_end_VoronoiMasking: 0
+    - s_end_VoronoiNoise: 0
+    - s_end_VoronoiShape: 0
     - s_end_WaveMode: 0
+    - s_end_audioLinkDebug: 0
+    - s_end_backlightMasking: 0
+    - s_end_backlightOptions: 0
     - s_end_brdfadvanced: 0
+    - s_end_brdfglobalmask: 0
+    - s_end_clearcoatadvanced: 0
+    - s_end_clearcoatglobalmask: 0
+    - s_end_colorDepthOffset: 0
+    - s_end_cullingDepth: 0
     - s_end_decal1_position: 0
     - s_end_decal2_position: 0
     - s_end_decal3_position: 0
@@ -3838,11 +4203,13 @@ Material:
     - s_end_outline_al_color: 0
     - s_end_parallaxAdvanced: 0
     - s_end_pointToPoint: 0
+    - s_end_renderOptions: 0
     - s_end_uvSettingsUV0: 0
     - s_end_uvSettingsUV1: 0
     - s_end_uvSettingsUV2: 0
     - s_end_uvSettingsUV3: 0
     - s_end_vertexRounding: 0
+    - s_end_voronoiRandom: 0
     - s_start_ALAlpha: 0
     - s_start_ALDecalAudioModsOptions: 1
     - s_start_ALDecalClippingOptions: 1
@@ -3851,6 +4218,7 @@ Material:
     - s_start_ALDecalSpectrumOptions: 1
     - s_start_ALVertexGlitching: 0
     - s_start_ALVertexLookAtAL: 0
+    - s_start_ALVolumeColorsAndBlending: 1
     - s_start_AlphaAdvanced: 0
     - s_start_AlphaAngular: 0
     - s_start_AlphaDistanceFade: 0
@@ -3862,33 +4230,51 @@ Material:
     - s_start_AudioLinkBandOverrides: 1
     - s_start_AudioLinkVoronoiInnerColorOverride: 0
     - s_start_AudioLinkVoronoiOuterColorOverride: 0
+    - s_start_BLMFour: 1
+    - s_start_BLMOne: 1
+    - s_start_BLMThree: 1
+    - s_start_BLMTwo: 1
     - s_start_BRDFTPSMaskGroup: 0
     - s_start_BackFaceHueShift: 0
     - s_start_BackfaceMods: 0
     - s_start_BasicDissolve: 0
     - s_start_CCopt: 1
     - s_start_CRT: 0
+    - s_start_CameraVisibilityVRC: 1
     - s_start_CenterOutDissolve: 0
     - s_start_ClearCoatTPSMaskGroup: 0
+    - s_start_ClothGlobalMask: 0
     - s_start_ColorAdjustColorGrading: 0
     - s_start_ContinuousAnimation: 0
     - s_start_CubeMapColorAdjust: 0
     - s_start_CubeMapMasking: 1
+    - s_start_Decal0AudioLink: 0
     - s_start_Decal0ChannelSeparation: 0
+    - s_start_Decal0ColorAdjust: 0
     - s_start_Decal0GlobalMasking: 0
     - s_start_Decal0HueShift: 0
+    - s_start_Decal0Position: 1
     - s_start_Decal0Video: 0
+    - s_start_Decal1AudioLink: 0
     - s_start_Decal1ChannelSeparation: 0
+    - s_start_Decal1ColorAdjust: 0
     - s_start_Decal1GlobalMasking: 0
     - s_start_Decal1HueShift: 0
+    - s_start_Decal1Position: 1
     - s_start_Decal1Video: 0
+    - s_start_Decal2AudioLink: 0
     - s_start_Decal2ChannelSeparation: 0
+    - s_start_Decal2ColorAdjust: 0
     - s_start_Decal2GlobalMasking: 0
     - s_start_Decal2HueShift: 0
+    - s_start_Decal2Position: 1
     - s_start_Decal2Video: 0
+    - s_start_Decal3AudioLink: 0
     - s_start_Decal3ChannelSeparation: 0
+    - s_start_Decal3ColorAdjust: 0
     - s_start_Decal3GlobalMasking: 0
     - s_start_Decal3HueShift: 0
+    - s_start_Decal3Position: 1
     - s_start_Decal3Video: 0
     - s_start_DecalTPSMaskGroup: 0
     - s_start_DepthAlpha: 0
@@ -3909,18 +4295,22 @@ Material:
     - s_start_EmissionAL0COut: 0
     - s_start_EmissionAL0ColorOverride: 0
     - s_start_EmissionAL0Multiply: 0
+    - s_start_EmissionAL0Section: 0
     - s_start_EmissionAL1Add: 0
     - s_start_EmissionAL1COut: 0
     - s_start_EmissionAL1ColorOverride: 0
     - s_start_EmissionAL1Multiply: 0
+    - s_start_EmissionAL1Section: 0
     - s_start_EmissionAL2Add: 0
     - s_start_EmissionAL2COut: 0
     - s_start_EmissionAL2ColorOverride: 0
     - s_start_EmissionAL2Multiply: 0
+    - s_start_EmissionAL2Section: 0
     - s_start_EmissionAL3Add: 0
     - s_start_EmissionAL3COut: 0
     - s_start_EmissionAL3ColorOverride: 0
     - s_start_EmissionAL3Multiply: 0
+    - s_start_EmissionAL3Section: 0
     - s_start_EmissionBlinking0: 0
     - s_start_EmissionBlinking1: 0
     - s_start_EmissionBlinking2: 0
@@ -3937,17 +4327,25 @@ Material:
     - s_start_EmissionLightBased1: 0
     - s_start_EmissionLightBased2: 0
     - s_start_EmissionLightBased3: 0
+    - s_start_FXProximityColorOverride: 0
+    - s_start_FXProximityColorTransition: 0
     - s_start_FixedRimBlending: 1
     - s_start_FixedRimColor: 1
     - s_start_FixedRimLightDir: 0
     - s_start_FixedRimMasking: 0
     - s_start_FixedRimShapeControl: 1
     - s_start_FlipbookALColorOverrideEnabled: 0
+    - s_start_FlipbookAudioLink: 0
+    - s_start_FlipbookAudioLink1: 0
     - s_start_FlipbookChronotensityEnabled: 0
     - s_start_FlipbookCrossfade: 0
+    - s_start_FlipbookCrossfade1: 0
     - s_start_FlipbookHueShift: 0
+    - s_start_FlipbookHueShift1: 0
     - s_start_FlipbookManualFrameControl: 0
+    - s_start_FlipbookManualFrameControl1: 0
     - s_start_FlipbookStartAndEnd: 0
+    - s_start_FlipbookStartAndEnd1: 0
     - s_start_Gameboy: 0
     - s_start_GlitterAudioLink: 0
     - s_start_GlitterColorAndShape: 1
@@ -3964,6 +4362,7 @@ Material:
     - s_start_LightDataAddPass: 1
     - s_start_LightDataBasePass: 1
     - s_start_LightDataDebug: 0
+    - s_start_LightDataLightVolumes: 1
     - s_start_LightDataSDF: 1
     - s_start_LookAtAlphaMask: 0
     - s_start_LookAtBlueMask: 0
@@ -4004,6 +4403,7 @@ Material:
     - s_start_MatcapSmoothness: 1
     - s_start_MatcapTPSMaskGroup: 0
     - s_start_MirrorTexture: 1
+    - s_start_MirrorVisibilityVRC: 1
     - s_start_MultilayerMath1stLayer: 1
     - s_start_MultilayerMath2ndLayer: 0
     - s_start_MultilayerMath3rdLayer: 0
@@ -4011,17 +4411,28 @@ Material:
     - s_start_MultilayerMathBorderMap: 0
     - s_start_MultilayerShadowMap: 0
     - s_start_OutlineAlphaDistanceFade: 0
+    - s_start_OutlineAudioLink: 0
     - s_start_OutlineColorAdjust: 0
     - s_start_OutlineFixedSize: 0
+    - s_start_OutlineHighlight: 0
     - s_start_OutlineLighting: 0
     - s_start_OutlineRenderingOptions: 0
+    - s_start_OutlineStencilCalcBack: 0
+    - s_start_OutlineStencilCalcFront: 0
+    - s_start_OutlineStencilCalcSimple: 1
+    - s_start_OutlineStencilPassBackOptions: 0
+    - s_start_OutlineStencilPassFrontOptions: 0
     - s_start_OutlineZOffset: 0
     - s_start_PBRSecondSpecular: 0
     - s_start_PBRSplitMaskSample: 0
+    - s_start_PPColorAdjust: 1
+    - s_start_PPHueShift: 1
     - s_start_PPPosterization: 0
+    - s_start_ParallaxInternalAudioLink: 0
     - s_start_ParallaxInternalHueShift: 0
     - s_start_ParallaxInternalLayerColoring: 1
     - s_start_ParallaxInternalLayerControls: 1
+    - s_start_ParallaxInternalPositioning: 1
     - s_start_PathALAutoCorrelatorMenu: 0
     - s_start_PathALChronoMenu: 0
     - s_start_PathALColorChordMenu: 0
@@ -4030,7 +4441,9 @@ Material:
     - s_start_PathALTimeOffsetMenu: 0
     - s_start_PathALWidthOffsetMenu: 0
     - s_start_PathAppearance: 1
+    - s_start_PathAudioLink: 0
     - s_start_PathColors: 1
+    - s_start_PathGlobalMasks: 1
     - s_start_PathRemapping: 1
     - s_start_PathSourceDirections: 1
     - s_start_PathTypes: 1
@@ -4038,10 +4451,13 @@ Material:
     - s_start_PoiSkinPigment: 0
     - s_start_PoiSkinTan: 0
     - s_start_Positioning: 1
+    - s_start_Positioning1: 1
     - s_start_RGBAlpha: 0
     - s_start_RGBBlue: 0
     - s_start_RGBGreen: 0
     - s_start_RGBRed: 0
+    - s_start_Rim2AudioLink: 0
+    - s_start_RimAudioLink: 0
     - s_start_RimLight0Color: 1
     - s_start_RimLight0GlobalMasking: 0
     - s_start_RimLight0HueShift: 0
@@ -4061,17 +4477,41 @@ Material:
     - s_start_ScrollingEmission3: 0
     - s_start_ShadingAddPass: 1
     - s_start_ShadingGlobalMask: 1
+    - s_start_Smoothing: 1
     - s_start_SphericalDissolve: 0
+    - s_start_StencilCalcBack: 0
+    - s_start_StencilCalcFront: 0
+    - s_start_StencilCalcSimple: 1
+    - s_start_StencilPassBackOptions: 0
+    - s_start_StencilPassFrontOptions: 0
     - s_start_StylizedReflectionMode0: 1
     - s_start_StylizedReflectionMode1: 1
     - s_start_StylizedSpecularAdvanced: 0
     - s_start_StylizedSpecularLayer0: 1
     - s_start_StylizedSpecularLayer1: 1
+    - s_start_TextBevel: 0
+    - s_start_TextFPSColor: 1
+    - s_start_TextFPSTransform: 1
+    - s_start_TextHollow: 0
+    - s_start_TextNumericColor: 1
+    - s_start_TextNumericTransform: 1
+    - s_start_TextNumericValue: 1
+    - s_start_TextPositionColor: 1
+    - s_start_TextPositionTransform: 1
+    - s_start_TextShadow: 0
+    - s_start_TextTimeColor: 1
+    - s_start_TextTimeTransform: 1
+    - s_start_TextUTCTimeColor: 1
+    - s_start_TextUTCTimeTransform: 1
     - s_start_TimingOptions: 1
     - s_start_TruchetALAlpha: 0
     - s_start_TruchetALEmission: 0
+    - s_start_TruchetAlpha: 1
+    - s_start_TruchetAudioLink: 0
     - s_start_TruchetChronoPan: 0
     - s_start_TruchetColorOverride: 0
+    - s_start_TruchetMasking: 0
+    - s_start_TruchetPattern: 1
     - s_start_UVTileDissolve: 0
     - s_start_UVTileDissolveRow0: 0
     - s_start_UVTileDissolveRow1: 0
@@ -4088,8 +4528,21 @@ Material:
     - s_start_VertexTornadoMode: 0
     - s_start_VertexWind: 0
     - s_start_VideoSettings: 0
+    - s_start_VoronoiAudioLink: 0
+    - s_start_VoronoiColors: 1
+    - s_start_VoronoiMasking: 0
+    - s_start_VoronoiNoise: 0
+    - s_start_VoronoiShape: 1
     - s_start_WaveMode: 0
+    - s_start_audioLinkDebug: 0
+    - s_start_backlightMasking: 0
+    - s_start_backlightOptions: 1
     - s_start_brdfadvanced: 0
+    - s_start_brdfglobalmask: 0
+    - s_start_clearcoatadvanced: 0
+    - s_start_clearcoatglobalmask: 0
+    - s_start_colorDepthOffset: 1
+    - s_start_cullingDepth: 1
     - s_start_decal1_position: 1
     - s_start_decal2_position: 1
     - s_start_decal3_position: 1
@@ -4108,41 +4561,201 @@ Material:
     - s_start_outline_al_color: 0
     - s_start_parallaxAdvanced: 0
     - s_start_pointToPoint: 0
+    - s_start_renderOptions: 1
     - s_start_uvSettingsUV0: 0
     - s_start_uvSettingsUV1: 0
     - s_start_uvSettingsUV2: 0
     - s_start_uvSettingsUV3: 0
     - s_start_vertexRounding: 0
+    - s_start_voronoiRandom: 0
     - shader_is_using_thry_editor: 0
     - shader_locale: 0
     - shader_master_label: 0
     - ss_end_ALSpectrumMotion: 0
     - ss_end_ALVertexHeight: 0
+    - ss_end_Aniso0ToonModeSS: 0
+    - ss_end_Aniso1ToonModeSS: 0
+    - ss_end_Antipodean_Rim2_SubSection: 0
+    - ss_end_Antipodean_Rim_SubSection: 0
+    - ss_end_AudioLinkRim2ColorOverrideS: 0
+    - ss_end_AudioLinkRimColorOverrideS: 0
+    - ss_end_AudioLinkVoronoiInnerColorOverride: 0
+    - ss_end_AudioLinkVoronoiOuterColorOverride: 0
     - ss_end_ContinuousRotation: 0
+    - ss_end_Decal0ALColorOverrideS: 0
+    - ss_end_Decal0HueShift: 0
+    - ss_end_Decal1ALColorOverrideS: 0
+    - ss_end_Decal1HueShift: 0
+    - ss_end_Decal2ALColorOverrideS: 0
+    - ss_end_Decal2HueShift: 0
+    - ss_end_Decal3ALColorOverrideS: 0
+    - ss_end_Decal3HueShift: 0
+    - ss_end_DissolveEdgeHueShiftSS: 0
+    - ss_end_DissolveHueShiftSS: 0
     - ss_end_DistortionGerstnerWave1: 0
     - ss_end_DistortionGerstnerWave2: 0
     - ss_end_DistortionGerstnerWave3: 0
     - ss_end_DistortionGerstnerWave4: 0
+    - ss_end_EmissionAL0Add: 0
+    - ss_end_EmissionAL0COut: 0
+    - ss_end_EmissionAL0ColorOverride: 0
+    - ss_end_EmissionAL0Multiply: 0
+    - ss_end_EmissionAL1Add: 0
+    - ss_end_EmissionAL1COut: 0
+    - ss_end_EmissionAL1ColorOverride: 0
+    - ss_end_EmissionAL1Multiply: 0
+    - ss_end_EmissionAL2Add: 0
+    - ss_end_EmissionAL2COut: 0
+    - ss_end_EmissionAL2ColorOverride: 0
+    - ss_end_EmissionAL2Multiply: 0
+    - ss_end_EmissionAL3Add: 0
+    - ss_end_EmissionAL3COut: 0
+    - ss_end_EmissionAL3ColorOverride: 0
+    - ss_end_EmissionAL3Multiply: 0
+    - ss_end_FlipbookALColorOverrideEnabledSection: 0
+    - ss_end_FlipbookALColorOverrideEnabledSection1: 0
+    - ss_end_FlipbookChronotensityEnabledSection: 0
+    - ss_end_FlipbookChronotensityEnabledSection1: 0
+    - ss_end_GlitterALColorOverrideSS: 0
     - ss_end_LocalRotation: 0
     - ss_end_LocalTranslation: 0
+    - ss_end_MainHueShiftAL: 0
+    - ss_end_Matcap0ALColorOverrideS: 0
+    - ss_end_Matcap1ALColorOverrideS: 0
+    - ss_end_Matcap2ALColorOverrideS: 0
+    - ss_end_Matcap3ALColorOverrideS: 0
+    - ss_end_OutlineStencilGridBack: 0
+    - ss_end_OutlineStencilGridFront: 0
+    - ss_end_OutlineStencilGridSimple: 0
+    - ss_end_OutlineStencilSummaryBack: 0
+    - ss_end_OutlineStencilSummaryFront: 0
+    - ss_end_OutlineStencilSummarySimple: 0
+    - ss_end_ParallaxInternalALHistorySS: 0
+    - ss_end_ParallaxInternalALMaxColorOverrideSS: 0
+    - ss_end_ParallaxInternalALMinColorOverrideSS: 0
+    - ss_end_PathALAutoCorrelatorMenu: 0
+    - ss_end_PathALChronoMenu: 0
+    - ss_end_PathALColorChordMenu: 0
+    - ss_end_PathALEmissionOffsetMenu: 0
+    - ss_end_PathALHistoryMenu: 0
+    - ss_end_PathALTimeOffsetMenu: 0
+    - ss_end_PathALWidthOffsetMenu: 0
+    - ss_end_StencilGridBack: 0
+    - ss_end_StencilGridFront: 0
+    - ss_end_StencilGridSimple: 0
+    - ss_end_StencilSummaryBack: 0
+    - ss_end_StencilSummaryFront: 0
+    - ss_end_StencilSummarySimple: 0
     - ss_end_StylizedReflectionLilEnviroReflections: 1
     - ss_end_StylizedReflectionLilSpecular: 1
+    - ss_end_StylizedSpecularAdvanced: 0
+    - ss_end_StylizedSpecularLayer0: 0
+    - ss_end_StylizedSpecularLayer1: 0
+    - ss_end_TruchetALAlpha: 0
+    - ss_end_TruchetALEmission: 0
+    - ss_end_TruchetChronoPan: 0
+    - ss_end_TruchetColorOverride: 0
+    - ss_end_UVTileDissolveRow0: 0
+    - ss_end_UVTileDissolveRow1: 0
+    - ss_end_UVTileDissolveRow2: 0
+    - ss_end_UVTileDissolveRow3: 0
     - ss_end_VertexRoundingAL: 0
     - ss_end_VertexScale: 0
     - ss_end_WorldTranslation: 0
+    - ss_end_outline_al_color: 0
+    - ss_end_outline_al_highlight_color: 0
     - ss_start_ALSpectrumMotion: 0
     - ss_start_ALVertexHeight: 0
+    - ss_start_Aniso0ToonModeSS: 0
+    - ss_start_Aniso1ToonModeSS: 0
+    - ss_start_Antipodean_Rim2_SubSection: 0
+    - ss_start_Antipodean_Rim_SubSection: 0
+    - ss_start_AudioLinkRim2ColorOverrideS: 0
+    - ss_start_AudioLinkRimColorOverrideS: 0
+    - ss_start_AudioLinkVoronoiInnerColorOverride: 0
+    - ss_start_AudioLinkVoronoiOuterColorOverride: 0
     - ss_start_ContinuousRotation: 0
+    - ss_start_Decal0ALColorOverrideS: 0
+    - ss_start_Decal0HueShift: 0
+    - ss_start_Decal1ALColorOverrideS: 0
+    - ss_start_Decal1HueShift: 0
+    - ss_start_Decal2ALColorOverrideS: 0
+    - ss_start_Decal2HueShift: 0
+    - ss_start_Decal3ALColorOverrideS: 0
+    - ss_start_Decal3HueShift: 0
+    - ss_start_DissolveEdgeHueShiftSS: 0
+    - ss_start_DissolveHueShiftSS: 0
     - ss_start_DistortionGerstnerWave1: 0
     - ss_start_DistortionGerstnerWave2: 0
     - ss_start_DistortionGerstnerWave3: 0
     - ss_start_DistortionGerstnerWave4: 0
+    - ss_start_EmissionAL0Add: 0
+    - ss_start_EmissionAL0COut: 0
+    - ss_start_EmissionAL0ColorOverride: 0
+    - ss_start_EmissionAL0Multiply: 0
+    - ss_start_EmissionAL1Add: 0
+    - ss_start_EmissionAL1COut: 0
+    - ss_start_EmissionAL1ColorOverride: 0
+    - ss_start_EmissionAL1Multiply: 0
+    - ss_start_EmissionAL2Add: 0
+    - ss_start_EmissionAL2COut: 0
+    - ss_start_EmissionAL2ColorOverride: 0
+    - ss_start_EmissionAL2Multiply: 0
+    - ss_start_EmissionAL3Add: 0
+    - ss_start_EmissionAL3COut: 0
+    - ss_start_EmissionAL3ColorOverride: 0
+    - ss_start_EmissionAL3Multiply: 0
+    - ss_start_FlipbookALColorOverrideEnabledSection: 0
+    - ss_start_FlipbookALColorOverrideEnabledSection1: 0
+    - ss_start_FlipbookChronotensityEnabledSection: 0
+    - ss_start_FlipbookChronotensityEnabledSection1: 0
+    - ss_start_GlitterALColorOverrideSS: 0
     - ss_start_LocalRotation: 0
     - ss_start_LocalTranslation: 0
+    - ss_start_MainHueShiftAL: 0
+    - ss_start_Matcap0ALColorOverrideS: 0
+    - ss_start_Matcap1ALColorOverrideS: 0
+    - ss_start_Matcap2ALColorOverrideS: 0
+    - ss_start_Matcap3ALColorOverrideS: 0
+    - ss_start_OutlineStencilGridBack: 0
+    - ss_start_OutlineStencilGridFront: 0
+    - ss_start_OutlineStencilGridSimple: 1
+    - ss_start_OutlineStencilSummaryBack: 0
+    - ss_start_OutlineStencilSummaryFront: 0
+    - ss_start_OutlineStencilSummarySimple: 1
+    - ss_start_ParallaxInternalALHistorySS: 0
+    - ss_start_ParallaxInternalALMaxColorOverrideSS: 0
+    - ss_start_ParallaxInternalALMinColorOverrideSS: 0
+    - ss_start_PathALAutoCorrelatorMenu: 0
+    - ss_start_PathALChronoMenu: 0
+    - ss_start_PathALColorChordMenu: 0
+    - ss_start_PathALEmissionOffsetMenu: 0
+    - ss_start_PathALHistoryMenu: 0
+    - ss_start_PathALTimeOffsetMenu: 0
+    - ss_start_PathALWidthOffsetMenu: 0
+    - ss_start_StencilGridBack: 0
+    - ss_start_StencilGridFront: 0
+    - ss_start_StencilGridSimple: 1
+    - ss_start_StencilSummaryBack: 0
+    - ss_start_StencilSummaryFront: 0
+    - ss_start_StencilSummarySimple: 1
     - ss_start_StylizedReflectionLilEnviroReflections: 1
     - ss_start_StylizedReflectionLilSpecular: 1
+    - ss_start_StylizedSpecularAdvanced: 0
+    - ss_start_StylizedSpecularLayer0: 1
+    - ss_start_StylizedSpecularLayer1: 1
+    - ss_start_TruchetALAlpha: 0
+    - ss_start_TruchetALEmission: 0
+    - ss_start_TruchetChronoPan: 0
+    - ss_start_TruchetColorOverride: 0
+    - ss_start_UVTileDissolveRow0: 0
+    - ss_start_UVTileDissolveRow1: 0
+    - ss_start_UVTileDissolveRow2: 0
+    - ss_start_UVTileDissolveRow3: 0
     - ss_start_VertexScale: 0
     - ss_start_WorldTranslation: 0
+    - ss_start_outline_al_color: 0
+    - ss_start_outline_al_highlight_color: 0
     - ss_start_vertexRoundingAL: 0
     m_Colors:
     - _1st_ShadeColor: {r: 1, g: 1, b: 1, a: 1}
@@ -4169,6 +4782,7 @@ Material:
     - _Aniso0Tint: {r: 1, g: 1, b: 1, a: 1}
     - _Aniso1Tint: {r: 1, g: 1, b: 1, a: 1}
     - _AnisoColorMapPan: {r: 0, g: 0, b: 0, a: 0}
+    - _AnisotropyDirectionMapPan: {r: 0, g: 0, b: 0, a: 0}
     - _AnisotropyMapPan: {r: 0, g: 0, b: 0, a: 0}
     - _Ap_Rim2LightColor: {r: 1, g: 1, b: 1, a: 1}
     - _Ap_RimLightColor: {r: 1, g: 1, b: 1, a: 1}
@@ -4218,12 +4832,19 @@ Material:
     - _AudioLinkEmission2CenterOut: {r: 0, g: 0, b: 0, a: 0}
     - _AudioLinkEmission3CenterOut: {r: 0, g: 0, b: 0, a: 0}
     - _AudioLinkFlipbookAlpha: {r: 0, g: 0, b: 0, a: 0}
+    - _AudioLinkFlipbookAlpha1: {r: 0, g: 0, b: 0, a: 0}
     - _AudioLinkFlipbookEmission: {r: 0, g: 0, b: 0, a: 0}
+    - _AudioLinkFlipbookEmission1: {r: 0, g: 0, b: 0, a: 0}
     - _AudioLinkFlipbookFrame: {r: 0, g: 0, b: 0, a: 0}
+    - _AudioLinkFlipbookFrame1: {r: 0, g: 0, b: 0, a: 0}
     - _AudioLinkFlipbookScale: {r: 0, g: 0, b: 0, a: 0}
+    - _AudioLinkFlipbookScale1: {r: 0, g: 0, b: 0, a: 0}
     - _AudioLinkOutlineColor: {r: 1, g: 1, b: 1, a: 1}
     - _AudioLinkOutlineColorRamp: {r: 0, g: 1, b: 0, a: 1}
     - _AudioLinkOutlineEmission: {r: 0, g: 0, b: 0, a: 0}
+    - _AudioLinkOutlineHighlightColor: {r: 1, g: 1, b: 1, a: 1}
+    - _AudioLinkOutlineHighlightColorRamp: {r: 0, g: 1, b: 0, a: 1}
+    - _AudioLinkOutlineHighlightEmission: {r: 0, g: 0, b: 0, a: 0}
     - _AudioLinkOutlineSize: {r: 0, g: 0, b: 0, a: 0}
     - _AudioLinkPathEmissionAddA: {r: 0, g: 0, b: 0, a: 1}
     - _AudioLinkPathEmissionAddB: {r: 0, g: 0, b: 0, a: 1}
@@ -4369,17 +4990,28 @@ Material:
     - _EmissiveScroll_Direction1: {r: 0, g: -10, b: 0, a: 0}
     - _EmissiveScroll_Direction2: {r: 0, g: -10, b: 0, a: 0}
     - _EmissiveScroll_Direction3: {r: 0, g: -10, b: 0, a: 0}
+    - _FXProximityColorCurve: {r: 0, g: 0.3333333, b: 0.6666667, a: 1}
+    - _FXProximityColorEdgeColor: {r: 1, g: 1, b: 1, a: 1}
     - _FXProximityColorMaxColor: {r: 1, g: 1, b: 1, a: 1}
     - _FXProximityColorMinColor: {r: 0, g: 0, b: 0, a: 1}
     - _FlipbookALColorOverride: {r: 1, g: 1, b: 1, a: 1}
+    - _FlipbookALColorOverride1: {r: 1, g: 1, b: 1, a: 1}
     - _FlipbookALColorOverrideRamp: {r: 0, g: 1, b: 0, a: 1}
+    - _FlipbookALColorOverrideRamp1: {r: 0, g: 1, b: 0, a: 1}
     - _FlipbookColor: {r: 1, g: 1, b: 1, a: 1}
+    - _FlipbookColor1: {r: 1, g: 1, b: 1, a: 1}
     - _FlipbookCrossfadeRange: {r: 0.75, g: 1, b: 0, a: 1}
+    - _FlipbookCrossfadeRange1: {r: 0.75, g: 1, b: 0, a: 1}
     - _FlipbookMaskPan: {r: 0, g: 0, b: 0, a: 0}
+    - _FlipbookMaskPan1: {r: 0, g: 0, b: 0, a: 0}
     - _FlipbookPosition: {r: 0.5, g: 0.5, b: 0, a: 0}
+    - _FlipbookPosition1: {r: 0.5, g: 0.5, b: 0, a: 0}
     - _FlipbookScale: {r: 1, g: 1, b: 1, a: 0}
+    - _FlipbookScale1: {r: 1, g: 1, b: 1, a: 0}
     - _FlipbookSideOffset: {r: 0, g: 0, b: 0, a: 0}
+    - _FlipbookSideOffset1: {r: 0, g: 0, b: 0, a: 0}
     - _FlipbookTexArrayPan: {r: 0, g: 0, b: 0, a: 0}
+    - _FlipbookTexArrayPan1: {r: 0, g: 0, b: 0, a: 0}
     - _GlitterALAlphaAdd: {r: 0, g: 0, b: 0, a: 0}
     - _GlitterALColorOverride: {r: 1, g: 1, b: 1, a: 1}
     - _GlitterALColorOverrideRamp: {r: 0, g: 1, b: 0, a: 1}
@@ -4451,6 +5083,7 @@ Material:
     - _LTCGI_SpecularColor: {r: 1, g: 1, b: 1, a: 1}
     - _LightDataSDFMapPan: {r: 0, g: 0, b: 0, a: 0}
     - _LightingAOMapsPan: {r: 0, g: 0, b: 0, a: 0}
+    - _LightingAdditiveAttenCurve: {r: 0, g: 0.3333333, b: 0.6666667, a: 1}
     - _LightingDetailShadowMapsPan: {r: 0, g: 0, b: 0, a: 0}
     - _LightingForcedColor: {r: 1, g: 1, b: 1, a: 1}
     - _LightingShadowColor: {r: 0.39215687, g: 0, b: 0.21960784, a: 1}
@@ -4539,6 +5172,7 @@ Material:
     - _MatcapColor: {r: 1, g: 1, b: 1, a: 1}
     - _MatcapMaskPan: {r: 0, g: 0, b: 0, a: 0}
     - _MatcapPan: {r: 0, g: 0, b: 0, a: 0}
+    - _MetallicGlossMapPan: {r: 0, g: 0, b: 0, a: 0}
     - _MirrorColor: {r: 1, g: 1, b: 1, a: 1}
     - _MirrorTexturePan: {r: 0, g: 0, b: 0, a: 0}
     - _MochieMetallicMapsPan: {r: 0, g: 0, b: 0, a: 0}
@@ -4548,6 +5182,7 @@ Material:
     - _MultilayerMathBlurMapPan: {r: 0, g: 0, b: 0, a: 0}
     - _NormalCorrectOrigin: {r: 0, g: 0.4, b: -0.025, a: 1}
     - _OutlineDropShadowOffset: {r: 1, g: 0, b: 0, a: 0}
+    - _OutlineHighlightColor: {r: 1, g: 0.47999996, b: 0, a: 1}
     - _OutlineMaskPan: {r: 0, g: 0, b: 0, a: 0}
     - _OutlinePersonaDirection: {r: 1, g: 0, b: 0, a: 0}
     - _OutlineTexturePan: {r: 0, g: 0, b: 0, a: 0}
@@ -4555,11 +5190,27 @@ Material:
     - _PPMaskPan: {r: 0, g: 0, b: 0, a: 0}
     - _PPRGB: {r: 1, g: 1, b: 1, a: 1}
     - _PPTint: {r: 1, g: 1, b: 1, a: 1}
+    - _ParallaxInternalALEmissionMod: {r: 0, g: 0, b: 0, a: 0}
+    - _ParallaxInternalALHistoryBump: {r: 0, g: 0, b: 0, a: 0}
+    - _ParallaxInternalALHistoryColor: {r: 1, g: 1, b: 1, a: 1}
+    - _ParallaxInternalALMaxColorOverride: {r: 1, g: 1, b: 1, a: 1}
+    - _ParallaxInternalALMaxColorOverrideRamp: {r: 0, g: 1, b: 0, a: 1}
+    - _ParallaxInternalALMaxDepthMod: {r: 0, g: 0, b: 0, a: 0}
+    - _ParallaxInternalALMinColorOverride: {r: 1, g: 1, b: 1, a: 1}
+    - _ParallaxInternalALMinColorOverrideRamp: {r: 0, g: 1, b: 0, a: 1}
+    - _ParallaxInternalALMinDepthMod: {r: 0, g: 0, b: 0, a: 0}
+    - _ParallaxInternalALPanSpeed: {r: 0, g: 0, b: 0, a: 0}
+    - _ParallaxInternalIterationsDistance: {r: 5, g: 15, b: 0, a: 0}
     - _ParallaxInternalMapMaskPan: {r: 0, g: 0, b: 0, a: 0}
     - _ParallaxInternalMapPan: {r: 0, g: 0, b: 1, a: 1}
     - _ParallaxInternalMaxColor: {r: 1, g: 1, b: 1, a: 1}
     - _ParallaxInternalMinColor: {r: 1, g: 1, b: 1, a: 1}
     - _ParallaxInternalPanDepthSpeed: {r: 0, g: 0, b: 1, a: 1}
+    - _ParallaxInternalPerLevelOffset: {r: 0, g: 0, b: 0, a: 0}
+    - _ParallaxInternalPosition: {r: 0.5, g: 0.5, b: 0, a: 0}
+    - _ParallaxInternalScale: {r: 1, g: 1, b: 1, a: 0}
+    - _ParallaxInternalSideOffset: {r: 0, g: 0, b: 0, a: 0}
+    - _ParallaxLOD: {r: 5, g: 15, b: 0, a: 0}
     - _PathALAutoCorrelatorRangeA: {r: 0.1, g: 0.9, b: 0, a: 1}
     - _PathALAutoCorrelatorRangeB: {r: 0.1, g: 0.9, b: 0, a: 1}
     - _PathALAutoCorrelatorRangeG: {r: 0.1, g: 0.9, b: 0, a: 1}
@@ -4608,6 +5259,7 @@ Material:
     - _RedColor: {r: 1, g: 1, b: 1, a: 1}
     - _RedTexturePan: {r: 0, g: 0, b: 0, a: 0}
     - _ReflectionColor: {r: 1, g: 1, b: 1, a: 1}
+    - _ReflectionColorTexPan: {r: 0, g: 0, b: 0, a: 0}
     - _ReflectionCubeColor: {r: 0, g: 0, b: 0, a: 1}
     - _RgbNormalABlendSources: {r: 0, g: 0, b: 0, a: 0}
     - _RgbNormalAPan: {r: 0, g: 0, b: 0, a: 0}
@@ -4652,6 +5304,7 @@ Material:
     - _ShadowColorTexPan: {r: 0, g: 0, b: 0, a: 0}
     - _ShadowStrengthMaskPan: {r: 0, g: 0, b: 0, a: 0}
     - _SkinThicknessMapPan: {r: 0, g: 0, b: 0, a: 0}
+    - _SmoothnessTexPan: {r: 0, g: 0, b: 0, a: 0}
     - _SphericalDissolveCenter: {r: 0, g: 0, b: 0, a: 1}
     - _SssColorBleedAoWeights: {r: 0.4, g: 0.15, b: 0.13, a: 0}
     - _SssTransmissionAbsorption: {r: -8, g: -40, b: -64, a: 0}
@@ -4668,10 +5321,17 @@ Material:
     - _TextPositionOffset: {r: 0, g: 0, b: 0, a: 0}
     - _TextPositionPadding: {r: 0, g: 0, b: 0, a: 0}
     - _TextPositionScale: {r: 1, g: 1, b: 1, a: 1}
+    - _TextScale: {r: 1, g: 1, b: 1, a: 1}
+    - _TextShadowColor: {r: 0, g: 0, b: 0, a: 1}
+    - _TextShadowOffset: {r: 0, g: 0, b: 0, a: 0}
     - _TextTimeColor: {r: 1, g: 0, b: 1, a: 1}
     - _TextTimeOffset: {r: 0, g: 0, b: 0, a: 0}
     - _TextTimePadding: {r: 0, g: 0, b: 0, a: 0}
     - _TextTimeScale: {r: 1, g: 1, b: 1, a: 1}
+    - _TextUTCTimeColor: {r: 1, g: 1, b: 1, a: 1}
+    - _TextUTCTimeOffset: {r: 0, g: 0, b: 0, a: 0}
+    - _TextUTCTimePadding: {r: 0, g: 0, b: 0, a: 0}
+    - _TextUTCTimeScale: {r: 1, g: 1, b: 1, a: 1}
     - _TruchetALAlpha: {r: 0, g: 0, b: 0, a: 0}
     - _TruchetALColorOverride: {r: 1, g: 1, b: 1, a: 1}
     - _TruchetALColorOverrideRamp: {r: 0, g: 1, b: 0, a: 1}
@@ -4727,3 +5387,4 @@ Material:
     - _VoronoiRandomMinMaxSaturation: {r: 0.8, g: 1, b: 0, a: 1}
     - _VoronoiSpeed: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
+  m_AllowLocking: 1

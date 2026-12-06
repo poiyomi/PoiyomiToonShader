@@ -2,7 +2,7 @@ Shader ".poiyomi/Poiyomi Toon + Lil Fur Two Pass"
 {
 	Properties
 	{
-		[HideInInspector] shader_master_label ("<color=#E75898ff>Poiyomi 10.0.31</color>", Float) = 0
+		[HideInInspector] shader_master_label ("<color=#E75898ff>Poiyomi 10.0.32</color>", Float) = 0
 		[HideInInspector] shader_is_using_thry_editor ("", Float) = 0
 		[HideInInspector] shader_locale ("0db0b86376c3dca4b9a6828ef8615fe0", Float) = 0
 		[HideInInspector] footer_website ("{texture:{name:icon-poilogo,height:24},action:{type:URL,data:https://www.poiyomi.com},hover:WEBSITE}", Float) = 0
@@ -1285,7 +1285,7 @@ Shader ".poiyomi/Poiyomi Toon + Lil Fur Two Pass"
 		[HideInInspector] s_start_LightDataLightVolumes ("Light Volumes--{reference_property:_LightingEnableLightVolumes,persistent_expand:true,default_expand:true}", Float) = 1
 		[ThryHideInInspector][ToggleUI]_LightingEnableLightVolumes ("Light Volumes", Float) = 1
 		[ThryDescription] LVDesc ("This shader supports VRC Light Volumes by RED_SIM. Click for more info.--{onClick:{type:URL,data:https://github.com/REDSIM/VRCLightVolumes}}", Int) = 0
-		_LightingLightVolumesSpecular ("LV Specular--{tooltip:Adjusts the specular intensity received from Light Volumes data.}", Range(0, 1)) = 1
+		_LightingLightVolumesSpecular ("LV Specular--{tooltip:Adjusts the specular intensity received from Light Volumes data.}", Range(0, 1)) = 0
 		_LightingLightVolumesNormalBias ("Normal Bias Sampling--{tooltip:Offsets the position where lighting from the mesh normals is sampled from in Light Volumes.}", Range(-1, 1)) = 0
 		[HideInInspector] s_end_LightDataLightVolumes ("Light Volumes", Float) = 1
 		
@@ -16567,6 +16567,10 @@ Shader ".poiyomi/Poiyomi Toon + Lil Fur Two Pass"
 			//endex
 			
 			//#pragma shader_feature KEYWORD
+			
+			//#pragma shader_feature_local PROP_FURVECTORTEX
+			//#pragma shader_feature_local PROP_FURNOISEMASK
+			//#pragma shader_feature_local PROP_FURMASK
 			
 			//ifex _EnableBentNormal==0
 			#pragma shader_feature_local POI_BENTNORMALMAP
@@ -42312,6 +42316,10 @@ Shader ".poiyomi/Poiyomi Toon + Lil Fur Two Pass"
 			//endex
 			
 			//#pragma shader_feature KEYWORD
+			
+			//#pragma shader_feature_local PROP_FURVECTORTEX
+			//#pragma shader_feature_local PROP_FURNOISEMASK
+			//#pragma shader_feature_local PROP_FURMASK
 			
 			//ifex _EnableBentNormal==0
 			#pragma shader_feature_local POI_BENTNORMALMAP
@@ -78512,6 +78520,10 @@ Shader ".poiyomi/Poiyomi Toon + Lil Fur Two Pass"
 			
 			//#pragma shader_feature KEYWORD
 			
+			//#pragma shader_feature_local PROP_FURVECTORTEX
+			//#pragma shader_feature_local PROP_FURNOISEMASK
+			//#pragma shader_feature_local PROP_FURMASK
+			
 			//ifex _EnableBentNormal==0
 			#pragma shader_feature_local POI_BENTNORMALMAP
 			//endex
@@ -104259,6 +104271,10 @@ Shader ".poiyomi/Poiyomi Toon + Lil Fur Two Pass"
 			
 			//#pragma shader_feature KEYWORD
 			
+			//#pragma shader_feature_local PROP_FURVECTORTEX
+			//#pragma shader_feature_local PROP_FURNOISEMASK
+			//#pragma shader_feature_local PROP_FURMASK
+			
 			//ifex _EnableBentNormal==0
 			#pragma shader_feature_local POI_BENTNORMALMAP
 			//endex
@@ -128266,6 +128282,10 @@ Shader ".poiyomi/Poiyomi Toon + Lil Fur Two Pass"
 			//endex
 			
 			//#pragma shader_feature KEYWORD
+			
+			//#pragma shader_feature_local PROP_FURVECTORTEX
+			//#pragma shader_feature_local PROP_FURNOISEMASK
+			//#pragma shader_feature_local PROP_FURMASK
 			
 			//ifex _EnableBentNormal==0
 			#pragma shader_feature_local POI_BENTNORMALMAP
@@ -154041,6 +154061,10 @@ Shader ".poiyomi/Poiyomi Toon + Lil Fur Two Pass"
 			//endex
 			
 			//#pragma shader_feature KEYWORD
+			
+			//#pragma shader_feature_local PROP_FURVECTORTEX
+			//#pragma shader_feature_local PROP_FURNOISEMASK
+			//#pragma shader_feature_local PROP_FURMASK
 			
 			//ifex _EnableBentNormal==0
 			#pragma shader_feature_local POI_BENTNORMALMAP
