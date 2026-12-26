@@ -83,6 +83,7 @@ _DissolveEdgeBorder2 ("Border 2--{condition_showS:(_DissolveEdgeGradient==1)}", 
 _DissolveEdgeBlur1 ("Blur 1--{condition_showS:(_DissolveEdgeGradient==1)}", Range(0, 1)) = 0.1
 _DissolveEdgeBlur2 ("Blur 2--{condition_showS:(_DissolveEdgeGradient==1)}", Range(0, 1)) = 0.1
 _DissolveEdgeWidth ("Width", Range(0, .5)) = 0.1
+_DissolveEdgeFade ("Fade", Range(0, 1)) = 0
 _DissolveEdgeEmission ("Emission", Range(0, 20)) = 1
 [ToggleUI]_DissolveEdgeFlip ("Flip Side", Float) = 0
 [HideInInspector] ss_start_DissolveEdgeHueShiftSS ("Hue Shift--{reference_property:_DissolveEdgeHueShiftEnabled,persistent_expand:true,default_expand:false}", Float) = 0
@@ -227,6 +228,7 @@ _UVTileDissolveAlpha_Row0_3 ("Col 3", Range(-1, 1)) = 0
 	half _DissolveEdgeBlur1;
 	half _DissolveEdgeBlur2;
 	half _DissolveEdgeWidth;
+	half _DissolveEdgeFade;
 	half _DissolveEdgeEmission;
 	float _DissolveEdgeFlip;
 	float _DissolveEdgeHueShiftEnabled;
@@ -810,6 +812,8 @@ _UVTileDissolveAlpha_Row0_3 ("Col 3", Range(-1, 1)) = 0
 				half edgeAlpha = _DissolveEdgeFlip ? dissolvedEdge : undissolvedEdge;
 				float edgeTotal = 2 * softness + edgeWidthAL;
 				half edgeT = saturate((softness + edgeWidthAL + (_DissolveEdgeFlip >= 0.5 ? distFromEdge : -distFromEdge)) / (edgeTotal + 0.001));
+				if (_DissolveEdgeFade > 0)
+					edgeAlpha *= smoothstep(0, _DissolveEdgeFade, edgeT);
 				half3 edgeColor = poiThemeColor(poiMods, _DissolveEdgeColor.rgb, _DissolveEdgeColorThemeIndex);
 				if (_DissolveEdgeGradient >= 0.5)
 				{

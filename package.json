@@ -1,7 +1,7 @@
 {
     "name": "com.poiyomi.toon",
     "displayName": "Poiyomi Toon",
-    "version": "10.0.32",
+    "version": "10.0.33",
     "description": "Feature-rich shaders for Unity and VRChat.",
     "author": {
         "name": "Poiyomi",
@@ -11,7 +11,7 @@
     "documentationUrl": "https://www.poiyomi.com/intro",
     "gitDependencies": {},
     "vpmDependencies": {
-        "com.poiyomi.thryeditor": ">=2.74.4"
+        "com.poiyomi.thryeditor": ">=2.74.5"
     },
     "legacyFolders": {
         "Assets\\_PoiyomiShaders": ""

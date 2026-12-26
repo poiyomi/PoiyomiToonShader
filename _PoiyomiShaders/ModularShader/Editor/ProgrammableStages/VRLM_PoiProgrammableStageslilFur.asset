@@ -45,6 +45,11 @@ MonoBehaviour:
     - GEOMETRY_INPUT_MODS
     NeedsVariant: 0
     Queue: 300
+  - Template: {fileID: -2996923804358473329, guid: 399815d215ff214418b182fc0ddb03e5, type: 3}
+    Keywords:
+    - LILFUR_VERTEX_FALLBACK
+    NeedsVariant: 0
+    Queue: 300
   - Template: {fileID: -1008100625866767547, guid: ccf13724f695b7547a8e3c49e31b9715, type: 3}
     Keywords:
     - DEPTH_PASS_PRAGMA_PROGRAMS

@@ -1,25 +1,51 @@
 #T#PoiGeomQuestFallback
 // Meta quest fallback for geometry shaders
 #if defined(POI_DEVICE_QUEST)
-    [unroll(2)]
-    for (int j = 0; j < 2; j++)
+[unroll(2)]
+for (int j = 0; j < 2; j++)
+{
+    [unroll(3)]
+    for (int i = 0; i < 3; i++)
     {
-        [unroll(3)]
-        for (int i = 0; i < 3; i++)
-        {
-            #ifdef POI_PASS_LILFUR
-                // Barycentric weight selecting input vertex i.
-                float3 fallbackFactor = float3(i == 0, i == 1, i == 2);
-                PoiGeoToFragLilFur fallbackOutput = SetupFurOutputStructs(output, input, furVectors, fallbackFactor);
-            #else
-                VertexOut fallbackOutput = input[i];
-            #endif
-            float4x4 MVP = unity_StereoMatrixVP[j];
-            fallbackOutput.pos = mul(MVP, float4(fallbackOutput.worldPos.xyz, 1.0));
-            fallbackOutput.gl_Layer = j;
-            outStream.Append(fallbackOutput);
-        }
-        outStream.RestartStrip();
+        #ifdef POI_PASS_LILFUR
+            // Barycentric weight selecting input vertex i.
+            float3 fallbackFactor = float3(i == 0, i == 1, i == 2);
+            PoiGeoToFragLilFur fallbackOutput = SetupFurOutputStructs(output, input, furVectors, fallbackFactor);
+        #else
+            VertexOut fallbackOutput = input[i];
+        #endif
+        float4x4 MVP = unity_StereoMatrixVP[j];
+        fallbackOutput.pos = mul(MVP, float4(fallbackOutput.worldPos.xyz, 1.0));
+        fallbackOutput.gl_Layer = j;
+        outStream.Append(fallbackOutput);
     }
-    return;
+    outStream.RestartStrip();
+}
+return;
+#endif
+
+#T#PoiTessellationWebFallback
+#if defined(UNITY_PLATFORM_WEBGL)
+VertexOut vertPrePass(appdata v, uint vertexId : SV_VertexID)
+{
+	v.vertexId = vertexId;
+	return vert(v);
+}
+#endif
+
+#T#PoiLilFurVertexFallback
+#if defined(SHADER_API_METAL) || defined(UNITY_PLATFORM_WEBGL)
+PoiGeoToFragLilFur vert(appdata v)
+{
+	PoiGeoToFragLilFur output;
+	PoiInitStruct(PoiGeoToFragLilFur, output);
+
+	PoiVertToGeoLilFur furVertex = furVert(v);
+	UNITY_TRANSFER_INSTANCE_ID(furVertex, output);
+	UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+
+	PoiVertToGeoLilFur input[3] = { furVertex, furVertex, furVertex };
+	float3 furVectors[3] = { furVertex.furVector, furVertex.furVector, furVertex.furVector };
+	return SetupFurOutputStructs(output, input, furVectors, float3(1, 0, 0));
+}
 #endif

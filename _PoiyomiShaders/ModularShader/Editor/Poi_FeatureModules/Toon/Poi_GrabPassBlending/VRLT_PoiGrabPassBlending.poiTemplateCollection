@@ -267,6 +267,21 @@ float _GrabPassHueShiftSpeed;
 
 #T#PoiGrabPassBlendingFunctions
 //ifex _EnableGrabpass==0
+bool GrabTextureExists()
+{
+	#if POI_PIPE == POI_URP
+		float3 grabTexDim = 0;
+		#if defined(UNITY_STEREO_INSTANCING_ENABLED) || defined(UNITY_STEREO_MULTIVIEW_ENABLED)
+			_PoiOpaqueTex.GetDimensions(grabTexDim.x, grabTexDim.y, grabTexDim.z);
+		#else
+			_PoiOpaqueTex.GetDimensions(grabTexDim.x, grabTexDim.y);
+		#endif
+		return grabTexDim.x > 16;
+	#else
+		return true;
+	#endif
+}
+
 //ifex isNotAnimated(_EnableBlur) && _EnableBlur==0
 #define POI_GRAB_BLUR_MAX_QUALITY 20
 #define POI_GRAB_BLUR_MAX_SAMPLES (POI_GRAB_BLUR_MAX_QUALITY * POI_GRAB_BLUR_MAX_QUALITY)
@@ -779,7 +794,7 @@ void applyGrabEffects(inout PoiFragData poiFragData, in PoiCam poiCam, in PoiMes
 
 #T#PoiGrabPassBlendingFunctionCalls
 //ifex _EnableGrabpass==0
-if (_EnableGrabpass >= 0.5)
+if (_EnableGrabpass >= 0.5 && GrabTextureExists())
 {
 	applyGrabEffects(poiFragData, poiCam, poiMesh, poiLight, poiMods);
 }

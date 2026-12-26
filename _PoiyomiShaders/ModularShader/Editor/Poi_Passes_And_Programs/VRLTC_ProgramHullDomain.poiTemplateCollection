@@ -138,7 +138,10 @@ TessellationFactors EdgeLengthBasedTess (float3 wpos0, float3 wpos1, float3 wpos
 }
 // End of (Modified) Unity's Tessellation.cginc
 
+#K#TESSELLATION_FALLBACK
+
 // Pre-tess vertex: capture SV_VertexID and pack into TEXCOORD on appdata
+#if !defined(UNITY_PLATFORM_WEBGL)
 appdata vertPrePass(appdata v)
 {
     appdata t;
@@ -166,6 +169,7 @@ appdata vertPrePass(appdata v)
     
     return t;
 }
+#endif
 
 TessellationFactors PatchConstFunc(InputPatch < appdata, 3 > patch)
 {

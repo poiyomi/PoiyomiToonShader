@@ -373,7 +373,11 @@ float _FurStencilFrontZFail;
 #endif
 
 #T#PoiLilFurVertexProgram
+#if defined(SHADER_API_METAL) || defined(UNITY_PLATFORM_WEBGL)
+PoiVertToGeoLilFur furVert(appdata v)
+#else
 PoiVertToGeoLilFur vert(appdata v)
+#endif
 {
 	UNITY_SETUP_INSTANCE_ID(v);
 	PoiVertToGeoLilFur o;
@@ -604,6 +608,8 @@ PoiGeoToFragLilFur SetupFurOutputStructs(inout PoiGeoToFragLilFur output, PoiVer
 
 	return baseStruct;
 }
+
+#K#LILFUR_VERTEX_FALLBACK
 
 [poi_maxvertexcount(26)]
 void geom(triangle PoiVertToGeoLilFur input[3], inout TriangleStream<PoiGeoToFragLilFur> outStream)

@@ -353,7 +353,8 @@ namespace Poi.Tools.ShaderTranslator.Translations
 
                 #region Emission
                 new PropertyTranslation("_UseEmission", "_EnableEmission"),
-                new PropertyTranslation("_EmissionMap_UVMode", "_EmissionMapUV"),
+                new PropertyTranslation("_EmissionMap_UVMode", (prop, context) =>
+                    SetTargetPropertyValue(context, "_EmissionMapUV", GetEmissionUVMode(context, prop, "_UseEmission"))),
                 new PropertyTranslation("_EmissionColor", "_EmissionColor", (prop, context) =>
                 {
                     float alphaStrength = GetSourcePropertyValue<Color>(context, prop).a;
@@ -377,7 +378,8 @@ namespace Poi.Tools.ShaderTranslator.Translations
                     SetTargetPropertyValue(context, "_EmissionStrength1", alphaStrength);
                 }),
                 new PropertyTranslation("_Emission2ndMap", "_EmissionMap1"),
-                new PropertyTranslation("_Emission2ndMap_UVMode", "_EmissionMap1UV"),
+                new PropertyTranslation("_Emission2ndMap_UVMode", (prop, context) =>
+                    SetTargetPropertyValue(context, "_EmissionMap1UV", GetEmissionUVMode(context, prop, "_UseEmission2nd"))),
                 new PropertyTranslation("_Emission2ndMap_ST", "_EmissionMap1_ST"),
                 new PropertyTranslation("_Emission2ndBlendMask", "_EmissionMask1"),
                 new PropertyTranslation("_Emission2ndBlendMask_ST", "_EmissionMask1_ST"),
@@ -717,7 +719,8 @@ namespace Poi.Tools.ShaderTranslator.Translations
                     bool value = GetSourcePropertyValue<bool>(context, prop);
                     SetTargetPropertyValue(context,  "_DecalTiled", !value);
                 }),
-                new PropertyTranslation("_Main2ndTex_UVMode", "_DecalTextureUV"),
+                new PropertyTranslation("_Main2ndTex_UVMode", (prop, context) =>
+                    SetTargetPropertyValue(context, "_DecalTextureUV", GetDecalUVMode(context, prop))),
                 new PropertyTranslation("_Main2ndTexBlendMode", (prop, context) =>
                 {
                     // liltoon _Main*TexBlendMode enum: 0 Normal, 1 Add, 2 Screen, 3 Multiply
@@ -798,7 +801,8 @@ namespace Poi.Tools.ShaderTranslator.Translations
                     bool value = GetSourcePropertyValue<bool>(context, prop);
                     SetTargetPropertyValue(context, "_DecalTiled1", !value);
                 }),
-                new PropertyTranslation("_Main3rdTex_UVMode", "_DecalTexture1UV"),
+                new PropertyTranslation("_Main3rdTex_UVMode", (prop, context) =>
+                    SetTargetPropertyValue(context, "_DecalTexture1UV", GetDecalUVMode(context, prop))),
                 new PropertyTranslation("_Main3rdTexBlendMode", (prop, context) =>
                 {
                     // Same enum mapping as _Main2ndTexBlendMode above - decal 1 and decal 2 share the
@@ -981,6 +985,25 @@ namespace Poi.Tools.ShaderTranslator.Translations
 
             return true;
         }
+        // lilToon UV modes 0-3 are UV0-UV3 like Poiyomi's, but its mode 4 is MatCap on decals and Rim on
+        // emission, while Poiyomi's 4 is Panosphere.
+        int GetDecalUVMode(TranslationContext context, ShaderProperty prop)
+        {
+            int mode = GetSourcePropertyValue<int>(context, prop);
+            return mode == 4 ? 9 : mode; // MatCap -> Matcap
+        }
+
+        int GetEmissionUVMode(TranslationContext context, ShaderProperty prop, string enableProperty)
+        {
+            int mode = GetSourcePropertyValue<int>(context, prop);
+            if (mode != 4)
+                return mode;
+
+            if (GetSourcePropertyValue<bool>(context, enableProperty))
+                Debug.LogWarning($"[Translator] Poiyomi has no Rim UV mode for emission maps. <b>{context.Material.name}</b> will use UV0 instead.");
+            return 0;
+        }
+
         bool UseReflection(TranslationContext context)
         {
             return GetSourcePropertyValue<bool>(context, "_UseReflection");

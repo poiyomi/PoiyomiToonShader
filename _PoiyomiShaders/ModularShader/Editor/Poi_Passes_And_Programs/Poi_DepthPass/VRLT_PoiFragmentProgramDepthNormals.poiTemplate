@@ -7,7 +7,11 @@ frag( VertexOut i, bool facing : SV_IsFrontFace
 	#if POI_PIPE == POI_URP
     	,out half4 outNormalWS : SV_Target0
 		#ifdef _WRITE_RENDERING_LAYERS
+		#if UNITY_VERSION >= 60020000
 		,out uint outRenderingLayers : SV_Target1
+		#else
+		,out float4 outRenderingLayers : SV_Target1
+		#endif
 		#endif
 	#endif
 )
@@ -38,7 +42,11 @@ frag( VertexOut i, bool facing : SV_IsFrontFace
 		float3 normalWS = NormalizeNormalPerPixel(poiMesh.normals[0]);
 		outNormalWS = half4(normalWS, 0.0) + POI_SAFE_MAINTEX_RGB0;
 		#ifdef _WRITE_RENDERING_LAYERS
+		#if UNITY_VERSION >= 60020000
 		outRenderingLayers = EncodeMeshRenderingLayer();
+		#else
+		outRenderingLayers = float4(EncodeMeshRenderingLayer(GetMeshRenderingLayer()), 0, 0, 0);
+		#endif
 		#endif
 	#else
 		return float4(0, 1, 0, 1);

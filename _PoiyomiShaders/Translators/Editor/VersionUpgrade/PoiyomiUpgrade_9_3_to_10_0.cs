@@ -105,10 +105,29 @@ namespace Poi.Tools.ShaderTranslator.VersionUpgrade
 
 				// Dissolve: 9.3 had no edge toggle. The edge showed whenever it had any width (or, for Point to Point, any
 				// _DissolveP2PEdgeLength), so no 9.3 value reliably says whether it was in use. 10.0 gates the edge
-				// behind _DissolveEdgeEnabled, so always turn it on; the width and colors carry over unchanged.
+				// behind _DissolveEdgeEnabled, so always turn it on. Point to Point measured its edge
+				// in object units; 10.0 measures every edge as a share of the dissolve.
 				new PropertyTranslation("_DissolveEdgeWidth", (prop, ctx) =>
 				{
 					SetTargetPropertyValue(ctx, "_DissolveEdgeEnabled", 1f);
+				}),
+
+				new PropertyTranslation("_DissolveP2PEdgeLength", (prop, ctx) =>
+				{
+					if ((int)GetSourcePropertyValue<float>(ctx, "_DissolveType") != 2) return;
+					float length = Vector3.Distance(GetSourcePropertyValue<Vector4>(ctx, "_DissolveStartPoint"), GetSourcePropertyValue<Vector4>(ctx, "_DissolveEndPoint"));
+					if (length > 0f)
+						SetTargetPropertyValue(ctx, "_DissolveEdgeWidth", Mathf.Clamp01(GetSourcePropertyValue<float>(ctx, prop) / length));
+				}),
+
+				// Dissolve: _DissolveEdgeHardness -> _DissolveEdgeFade. Point to Point and Spherical eased the edge once more
+				// before the hardness, so their fade ends where that easing reached the same point.
+				new PropertyTranslation("_DissolveEdgeHardness", (prop, ctx) =>
+				{
+					float fade = 1f - Mathf.Clamp01(GetSourcePropertyValue<float>(ctx, prop));
+					int type = (int)GetSourcePropertyValue<float>(ctx, "_DissolveType");
+					if (type == 2 || type == 3) fade = 0.5f - Mathf.Sin(Mathf.Asin(1f - 2f * fade) / 3f);
+					SetTargetPropertyValue(ctx, "_DissolveEdgeFade", fade);
 				}),
 
 				// Dissolve: 9.3 always applied the Dissolve Noise, so an unassigned (black) texture simply added nothing.

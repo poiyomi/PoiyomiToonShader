@@ -348,7 +348,7 @@ PoiInitStruct(Light, mainLight);
 	mainLight.color = _LightColor0.rgb;
 #elif POI_PIPE == POI_URP
 	half4 poiBakedShadowMask = PoiCalculateShadowMask(i.lightmapUV.xy, poiMesh.worldPos, poiMesh.normals[1], poiCam.viewDir, poiCam.clipPos.xy);
-	mainLight = PoiGetMainLight(TransformWorldToShadowCoord(poiMesh.worldPos), poiMesh.worldPos, poiBakedShadowMask, poiLight.aoFactor);
+	mainLight = PoiGetMainLight(PoiWorldToShadowCoord(poiMesh.worldPos), poiMesh.worldPos, poiBakedShadowMask, poiLight.aoFactor);
 	#ifdef _LIGHT_LAYERS
 		uint poiMeshRenderingLayers = GetMeshRenderingLayer();
 		if (!IsMatchingLightLayer(mainLight.layerMask, poiMeshRenderingLayers))
@@ -503,7 +503,7 @@ half PoiDirectionalShadowBlur(
 					{
 						float2 poiOff = PoiShadowCleanTap(poiT) * poiShadowRadius;
 						float3 op = posWS + poiShadowT * poiOff.x + poiShadowB * poiOff.y;
-						poiShadowSum += MainLightRealtimeShadow(TransformWorldToShadowCoord(op));
+						poiShadowSum += MainLightRealtimeShadow(PoiWorldToShadowCoord(op));
 					}
 					attenShadows = smoothstep(0, 1, poiShadowSum / (POI_SHADOW_CLEAN_TAPS + 1.0));
 				}
@@ -519,7 +519,7 @@ half PoiDirectionalShadowBlur(
 						float2 poiBase = float2(cos(poiC), sin(poiC)) * poiR; // compile-time constant
 						float2 poiOff = float2(poiCosR * poiBase.x - poiSinR * poiBase.y, poiSinR * poiBase.x + poiCosR * poiBase.y) * poiShadowRadius;
 						float3 op = posWS + poiShadowT * poiOff.x + poiShadowB * poiOff.y;
-						poiShadowSum += MainLightRealtimeShadow(TransformWorldToShadowCoord(op));
+						poiShadowSum += MainLightRealtimeShadow(PoiWorldToShadowCoord(op));
 					}
 					attenShadows = poiShadowSum / 5.0; // 4 disk taps + center
 				}
@@ -721,13 +721,15 @@ void PoiLightDataSetupAdd(
 		poiLight.attenShadows = poiLight.unityLight.shadowAttenuation;
 		// Inverse-square attenuation exceeds 1 near the light; the curve only shapes the 0-1 range
 		poiLight.attenDistance = poiSampleCurve4(_LightingAdditiveAttenCurve, poiLight.unityLight.distanceAttenuation) * max(poiLight.unityLight.distanceAttenuation, 1);
-		#if defined(_LIGHT_COOKIES)
+		#if defined(_LIGHT_COOKIES) || defined(POI_DYNAMIC_COOKIES)
 			#if USE_CLUSTER_LIGHT_LOOP
 				int lightBufferIndex = params.lightIndex;
 			#else
 				int lightBufferIndex = GetPerObjectLightIndex(params.lightIndex);
 			#endif
-			poiLight.lightCookie = SampleAdditionalLightCookie(lightBufferIndex, poiMesh.worldPos);
+			poiLight.lightCookie = 1;
+			POI_UNIFORM_BRANCH
+			if (_LIGHT_COOKIES) poiLight.lightCookie = SampleAdditionalLightCookie(lightBufferIndex, poiMesh.worldPos);
 		#else
 			poiLight.lightCookie = 1;
 		#endif
@@ -868,8 +870,10 @@ void PoiLightDataSetup(
 	#elif POI_PIPE == POI_URP
 		poiLight.attenShadows = poiLight.unityLight.shadowAttenuation;
 		poiLight.attenDistance = poiLight.unityLight.distanceAttenuation;
-		#if defined(_LIGHT_COOKIES)
-			poiLight.lightCookie = SampleMainLightCookie(poiMesh.worldPos);
+		#if defined(_LIGHT_COOKIES) || defined(POI_DYNAMIC_COOKIES)
+			poiLight.lightCookie = 1;
+			POI_UNIFORM_BRANCH
+			if (_LIGHT_COOKIES && any(_MainLightColor.rgb)) poiLight.lightCookie = SampleMainLightCookie(poiMesh.worldPos);
 		#else
 			poiLight.lightCookie = 1;
 		#endif

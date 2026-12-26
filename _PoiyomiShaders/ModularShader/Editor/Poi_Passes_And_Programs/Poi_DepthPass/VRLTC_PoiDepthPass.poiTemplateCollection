@@ -32,7 +32,7 @@ Blend [_SrcBlend] [_DstBlend], [_SrcBlendAlpha] [_DstBlendAlpha]
 
 #T#DepthNormalsKeywords
 #define POI_PASS_DEPTH_NORMALS
-#if POI_PIPE == POI_URP
+#if POI_PIPE == POI_URP && UNITY_VERSION >= 202220
 #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
 #endif
 

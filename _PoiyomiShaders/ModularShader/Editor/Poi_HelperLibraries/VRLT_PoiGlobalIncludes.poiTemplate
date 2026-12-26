@@ -23,6 +23,13 @@
         #define TEXTURE3D(textureName) TEXTURE3D_FLOAT(textureName)
     #endif
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+    #if !defined(USE_CLUSTER_LIGHT_LOOP) && defined(USE_FORWARD_PLUS)
+        #define USE_CLUSTER_LIGHT_LOOP USE_FORWARD_PLUS
+        #define CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK FORWARD_PLUS_SUBTRACTIVE_LIGHT_CHECK
+    #endif
+    #if UNITY_VERSION < 202220
+        #define GetMeshRenderingLayer GetMeshRenderingLightLayer
+    #endif
 #endif
 
 #K#GLOBAL_MACROS_AND_DEFINES_EARLY

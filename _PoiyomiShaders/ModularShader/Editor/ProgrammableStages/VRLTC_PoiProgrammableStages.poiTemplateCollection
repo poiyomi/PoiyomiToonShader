@@ -1,14 +1,25 @@
 
 #T#PragmaVertexPrePass
 #pragma vertex vertPrePass
+
 #T#PragmaHull
+#if !defined(UNITY_PLATFORM_WEBGL)
 #pragma hull hull
+#endif
+
 #T#PragmaDomain
+#if !defined(UNITY_PLATFORM_WEBGL)
 #pragma domain domain
+#endif
+
 #T#PragmaVertex
 #pragma vertex vert
+
 #T#PragmaGeometry
+#if !defined(SHADER_API_METAL) && !defined(UNITY_PLATFORM_WEBGL)
 #pragma geometry geom
+#endif
+#define POI_GEOMETRY_STAGE
+
 #T#PragmaFragment
 #pragma fragment frag
-

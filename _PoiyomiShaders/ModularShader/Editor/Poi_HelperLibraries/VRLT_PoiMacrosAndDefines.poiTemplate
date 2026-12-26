@@ -9,6 +9,9 @@ SamplerState sampler_point_repeat;
 #define PI_OVER_2 1.5707963f
 #define PI_OVER_4 0.785398f
 #define EPSILON 0.000001f
+// Spaced so the locker, which strips [branch], keeps it
+#define POI_UNIFORM_BRANCH [ branch ]
+#define POI_BRANCH [ branch ]
 
 #if POI_PIPE == POI_BIRP
     #define HALF_PI float(1.5707964)
@@ -27,7 +30,12 @@ SamplerState sampler_point_repeat;
     #define UNITY_INV_PI 0.31830988618f
     #define UNITY_TWO_PI 6.28318530718f
     #define UNITY_INV_TWO_PI 0.15915494309f
-    
+
+    #if defined(UNITY_INSTANCING_ENABLED) || defined(UNITY_DOTS_INSTANCING_ENABLED)
+        #define unity_ObjectToWorld UNITY_MATRIX_M
+        #define unity_WorldToObject UNITY_MATRIX_I_M
+    #endif
+
     #define UNITY_DECLARE_TEX2D(tex) Texture2D tex; SamplerState sampler##tex
     #define UNITY_DECLARE_TEX2D_NOSAMPLER(tex) Texture2D tex
     #define UNITY_SAMPLE_TEX2D(tex,coord) tex.Sample (sampler##tex,coord)
@@ -72,6 +80,30 @@ SamplerState sampler_point_repeat;
         return color * halfLambert / max(1e-4, dirTex.w);
     }
 
+    #if UNITY_VERSION < 202220
+        half3 GlossyEnvironmentReflection(half3 reflectVector, float3 positionWS, half perceptualRoughness, half occlusion, float2 normalizedScreenSpaceUV)
+        {
+            return GlossyEnvironmentReflection(reflectVector, positionWS, perceptualRoughness, occlusion);
+        }
+        half3 GlobalIllumination(BRDFData brdfData, BRDFData brdfDataClearCoat, float clearCoatMask, half3 bakedGI, half occlusion, float3 positionWS, half3 normalWS, half3 viewDirectionWS, float2 normalizedScreenSpaceUV)
+        {
+            return GlobalIllumination(brdfData, brdfDataClearCoat, clearCoatMask, bakedGI, occlusion, positionWS, normalWS, viewDirectionWS);
+        }
+    #endif
+    #if UNITY_VERSION >= 202300 && UNITY_VERSION < 60000000 && (defined(PROBE_VOLUMES_L1) || defined(PROBE_VOLUMES_L2))
+        APVSample SampleAPV(float3 posWS, float3 biasNormalWS, uint renderingLayer, float3 viewDir)
+        {
+            return SampleAPV(posWS, biasNormalWS, viewDir);
+        }
+        float3 AddNoiseToSamplingPosition(float3 posWS, float2 positionSS, float3 direction)
+        {
+            return AddNoiseToSamplingPosition(posWS, positionSS);
+        }
+        #if !defined(LIGHTMAP_ON) && !defined(DYNAMICLIGHTMAP_ON)
+            #undef SAMPLE_GI
+            #define SAMPLE_GI(shName, absolutePositionWS, normalWS, viewDir, positionSS, vertexProbeOcclusion, probeOcclusion) SampleProbeVolumePixel(shName, absolutePositionWS, normalWS, viewDir, positionSS)
+        #endif
+    #endif
     #if UNITY_VERSION < 202100
         #if defined(UNITY_PLATFORM_META_QUEST) && META_QUEST_LIGHTUNROLL
             #define UNROLL_ONELIGHT [unroll(1)]

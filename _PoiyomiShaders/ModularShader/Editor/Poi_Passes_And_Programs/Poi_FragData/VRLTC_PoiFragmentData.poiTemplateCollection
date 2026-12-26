@@ -326,7 +326,7 @@ poiMesh.objNormal = mul((float3x3)unity_WorldToObject, i.normal.xyz);
 poiMesh.normals[0] = i.normal.xyz;
 poiMesh.objectScale = i.normal.w;
 poiMesh.worldPos = i.worldPos.xyz;
-poiMesh.vertexColor = i.vertexColor;
+poiMesh.vertexColor = saturate(i.vertexColor);
 
 #if defined(POI_PASS_LILFUR)
     float3 newTan = i.tangent.xyz - poiMesh.normals[0] * dot(poiMesh.normals[0], i.tangent.xyz);

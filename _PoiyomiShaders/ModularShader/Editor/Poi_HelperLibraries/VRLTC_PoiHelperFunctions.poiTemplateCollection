@@ -70,6 +70,15 @@ uniform float random_uniform_float_only_used_to_stop_compiler_warnings = 0.0f;
 		#endif
 	}
 
+	float4 PoiWorldToShadowCoord(float3 positionWS)
+	{
+		#if defined(_MAIN_LIGHT_SHADOWS_SCREEN) && UNITY_VERSION < 60000000
+			return float4(ComputeNormalizedDeviceCoordinatesWithZ(positionWS, GetWorldToHClipMatrix()), 1.0);
+		#else
+			return TransformWorldToShadowCoord(positionWS);
+		#endif
+	}
+
 	// URP shading functions light cookie removed
 	Light PoiGetMainLight(float4 shadowCoord, float3 positionWS, half4 shadowMask)
 	{
@@ -2022,19 +2031,29 @@ float2 poiGetWidthAndHeight(Texture2DArray tex)
 
 bool SceneHasReflections()
 {
-	bool hasReflection = false;
 	float width, height;
 	unity_SpecCube0.GetDimensions(width, height);
-	hasReflection = !(width * height < 2);
-
-	#if CLUSTER_HAS_REFLECTION_PROBES
+	float size = width;
+	#if POI_PIPE == POI_URP && USE_CLUSTER_LIGHT_LOOP
 		urp_ReflProbes_Atlas.GetDimensions(width, height);
-		hasReflection = hasReflection | !(width * height < 2);
+		size = max(size, width);
+		_GlossyEnvironmentCubeMap.GetDimensions(width, height);
+		size = max(size, width);
 	#endif
-	
-	return hasReflection;
+	return size > 1;
 }
 
+#if UNITY_VERSION < 202200
+	#ifndef FOG_LINEAR
+		#define FOG_LINEAR 0
+	#endif
+	#ifndef FOG_EXP
+		#define FOG_EXP 0
+	#endif
+	#ifndef FOG_EXP2
+		#define FOG_EXP2 0
+	#endif
+#endif
 void applyUnityFog(inout half3 col, float fogCoord, half ignoreFog)
 {
 	if (ignoreFog > 0.5) return;

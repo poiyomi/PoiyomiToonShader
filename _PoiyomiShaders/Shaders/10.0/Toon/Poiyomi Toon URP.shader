@@ -2,7 +2,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 {
 	Properties
 	{
-		[HideInInspector] shader_master_label ("<color=#E75898ff>Poiyomi 10.0.32</color>", Float) = 0
+		[HideInInspector] shader_master_label ("<color=#E75898ff>Poiyomi 10.0.33</color>", Float) = 0
 		[HideInInspector] shader_is_using_thry_editor ("", Float) = 0
 		[HideInInspector] shader_locale ("0db0b86376c3dca4b9a6828ef8615fe0", Float) = 0
 		[HideInInspector] footer_website ("{texture:{name:icon-poilogo,height:24},action:{type:URL,data:https://www.poiyomi.com},hover:WEBSITE}", Float) = 0
@@ -2780,6 +2780,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 		_DissolveEdgeBlur1 ("Blur 1--{condition_showS:(_DissolveEdgeGradient==1)}", Range(0, 1)) = 0.1
 		_DissolveEdgeBlur2 ("Blur 2--{condition_showS:(_DissolveEdgeGradient==1)}", Range(0, 1)) = 0.1
 		_DissolveEdgeWidth ("Width", Range(0, .5)) = 0.1
+		_DissolveEdgeFade ("Fade", Range(0, 1)) = 0
 		_DissolveEdgeEmission ("Emission", Range(0, 20)) = 1
 		[ToggleUI]_DissolveEdgeFlip ("Flip Side", Float) = 0
 		[HideInInspector] ss_start_DissolveEdgeHueShiftSS ("Hue Shift--{reference_property:_DissolveEdgeHueShiftEnabled,persistent_expand:true,default_expand:false}", Float) = 0
@@ -5922,6 +5923,13 @@ Shader ".poiyomi/Poiyomi Toon URP"
 		#define TEXTURE3D(textureName) TEXTURE3D_FLOAT(textureName)
 		#endif
 		#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+		#if !defined(USE_CLUSTER_LIGHT_LOOP) && defined(USE_FORWARD_PLUS)
+		#define USE_CLUSTER_LIGHT_LOOP USE_FORWARD_PLUS
+		#define CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK FORWARD_PLUS_SUBTRACTIVE_LIGHT_CHECK
+		#endif
+		#if UNITY_VERSION < 202220
+		#define GetMeshRenderingLayer GetMeshRenderingLightLayer
+		#endif
 		#endif
 		
 		SamplerState sampler_linear_clamp;
@@ -5935,6 +5943,9 @@ Shader ".poiyomi/Poiyomi Toon URP"
 		#define PI_OVER_2 1.5707963f
 		#define PI_OVER_4 0.785398f
 		#define EPSILON 0.000001f
+		// Spaced so the locker, which strips [branch], keeps it
+		#define POI_UNIFORM_BRANCH [ branch ]
+		#define POI_BRANCH [ branch ]
 		
 		#if POI_PIPE == POI_BIRP
 		#define HALF_PI float(1.5707964)
@@ -5953,6 +5964,11 @@ Shader ".poiyomi/Poiyomi Toon URP"
 		#define UNITY_INV_PI 0.31830988618f
 		#define UNITY_TWO_PI 6.28318530718f
 		#define UNITY_INV_TWO_PI 0.15915494309f
+		
+		#if defined(UNITY_INSTANCING_ENABLED) || defined(UNITY_DOTS_INSTANCING_ENABLED)
+		#define unity_ObjectToWorld UNITY_MATRIX_M
+		#define unity_WorldToObject UNITY_MATRIX_I_M
+		#endif
 		
 		#define UNITY_DECLARE_TEX2D(tex) Texture2D tex; SamplerState sampler##tex
 		#define UNITY_DECLARE_TEX2D_NOSAMPLER(tex) Texture2D tex
@@ -5998,6 +6014,30 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			return color * halfLambert / max(1e-4, dirTex.w);
 		}
 		
+		#if UNITY_VERSION < 202220
+		half3 GlossyEnvironmentReflection(half3 reflectVector, float3 positionWS, half perceptualRoughness, half occlusion, float2 normalizedScreenSpaceUV)
+		{
+			return GlossyEnvironmentReflection(reflectVector, positionWS, perceptualRoughness, occlusion);
+		}
+		half3 GlobalIllumination(BRDFData brdfData, BRDFData brdfDataClearCoat, float clearCoatMask, half3 bakedGI, half occlusion, float3 positionWS, half3 normalWS, half3 viewDirectionWS, float2 normalizedScreenSpaceUV)
+		{
+			return GlobalIllumination(brdfData, brdfDataClearCoat, clearCoatMask, bakedGI, occlusion, positionWS, normalWS, viewDirectionWS);
+		}
+		#endif
+		#if UNITY_VERSION >= 202300 && UNITY_VERSION < 60000000 && (defined(PROBE_VOLUMES_L1) || defined(PROBE_VOLUMES_L2))
+		APVSample SampleAPV(float3 posWS, float3 biasNormalWS, uint renderingLayer, float3 viewDir)
+		{
+			return SampleAPV(posWS, biasNormalWS, viewDir);
+		}
+		float3 AddNoiseToSamplingPosition(float3 posWS, float2 positionSS, float3 direction)
+		{
+			return AddNoiseToSamplingPosition(posWS, positionSS);
+		}
+		#if !defined(LIGHTMAP_ON) && !defined(DYNAMICLIGHTMAP_ON)
+		#undef SAMPLE_GI
+		#define SAMPLE_GI(shName, absolutePositionWS, normalWS, viewDir, positionSS, vertexProbeOcclusion, probeOcclusion) SampleProbeVolumePixel(shName, absolutePositionWS, normalWS, viewDir, positionSS)
+		#endif
+		#endif
 		#if UNITY_VERSION < 202100
 		#if defined(UNITY_PLATFORM_META_QUEST) && META_QUEST_LIGHTUNROLL
 		#define UNROLL_ONELIGHT [unroll(1)]
@@ -6778,6 +6818,15 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			return shadowMask;
 			#else
 			return PoiCalculateShadowMask(shadowCoords);
+			#endif
+		}
+		
+		float4 PoiWorldToShadowCoord(float3 positionWS)
+		{
+			#if defined(_MAIN_LIGHT_SHADOWS_SCREEN) && UNITY_VERSION < 60000000
+			return float4(ComputeNormalizedDeviceCoordinatesWithZ(positionWS, GetWorldToHClipMatrix()), 1.0);
+			#else
+			return TransformWorldToShadowCoord(positionWS);
 			#endif
 		}
 		
@@ -8723,19 +8772,29 @@ Shader ".poiyomi/Poiyomi Toon URP"
 		
 		bool SceneHasReflections()
 		{
-			bool hasReflection = false;
 			float width, height;
 			unity_SpecCube0.GetDimensions(width, height);
-			hasReflection = !(width * height < 2);
-			
-			#if CLUSTER_HAS_REFLECTION_PROBES
+			float size = width;
+			#if POI_PIPE == POI_URP && USE_CLUSTER_LIGHT_LOOP
 			urp_ReflProbes_Atlas.GetDimensions(width, height);
-			hasReflection = hasReflection | !(width * height < 2);
+			size = max(size, width);
+			_GlossyEnvironmentCubeMap.GetDimensions(width, height);
+			size = max(size, width);
 			#endif
-			
-			return hasReflection;
+			return size > 1;
 		}
 		
+		#if UNITY_VERSION < 202200
+		#ifndef FOG_LINEAR
+		#define FOG_LINEAR 0
+		#endif
+		#ifndef FOG_EXP
+		#define FOG_EXP 0
+		#endif
+		#ifndef FOG_EXP2
+		#define FOG_EXP2 0
+		#endif
+		#endif
 		void applyUnityFog(inout half3 col, float fogCoord, half ignoreFog)
 		{
 			if (ignoreFog > 0.5) return;
@@ -8859,7 +8918,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			#pragma skip_variants _USE_FAST_SRGB_LINEAR_CONVERSION
 			
 			#if !defined(POI_WORLD)
-			#pragma skip_variants _ADDITIONAL_LIGHTS_VERTEX LIGHTMAP_ON DYNAMICLIGHTMAP_ON LIGHTMAP_SHADOW_MIXING SHADOWS_SHADOWMASK DIRLIGHTMAP_COMBINED _MIXED_LIGHTING_SUBTRACTIVE
+			#pragma skip_variants LIGHTMAP_ON DYNAMICLIGHTMAP_ON LIGHTMAP_SHADOW_MIXING SHADOWS_SHADOWMASK DIRLIGHTMAP_COMBINED _MIXED_LIGHTING_SUBTRACTIVE
 			#endif
 			
 			//ifex _GlobalMaskTexturesEnable==0
@@ -9136,12 +9195,15 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			#if POI_PIPE == POI_URP
 			#pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
 			
-			#if UNITY_VERSION >= 600000
+			#if UNITY_VERSION >= 60010000
 			#pragma multi_compile _ _CLUSTER_LIGHT_LOOP
 			#else
 			#pragma multi_compile _ _FORWARD_PLUS
 			#endif
 			
+			#if defined(SHADER_API_MOBILE)
+			#pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS_VERTEX
+			#endif
 			#pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
 			#pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
 			#pragma multi_compile_fragment _ _LIGHT_LAYERS
@@ -9149,17 +9211,30 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			#pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
 			#pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
 			
+			#if UNITY_VERSION >= 60000000 && !defined(SHADER_API_MOBILE)
+			#define POI_DYNAMIC_COOKIES
+			#pragma dynamic_branch _ _LIGHT_COOKIES
+			#else
 			#pragma multi_compile_fragment _ _LIGHT_COOKIES
+			#endif
 			
+			#if UNITY_VERSION >= 202200
 			#pragma dynamic_branch _ FOG_LINEAR
 			#pragma dynamic_branch _ FOG_EXP
 			#pragma dynamic_branch _ FOG_EXP2
+			#else
+			#pragma multi_compile_fragment _ FOG_LINEAR FOG_EXP FOG_EXP2
+			#endif
 			#endif
 			
 			#if POI_PIPE == POI_BIRP
+			#if UNITY_VERSION >= 202200
 			#pragma dynamic_branch _ FOG_LINEAR
 			#pragma dynamic_branch _ FOG_EXP
 			#pragma dynamic_branch _ FOG_EXP2
+			#else
+			#pragma multi_compile_fragment _ FOG_LINEAR FOG_EXP FOG_EXP2
+			#endif
 			#pragma multi_compile_fwdbase
 			#pragma multi_compile_fragment _ VERTEXLIGHT_ON
 			//ifex 0==0
@@ -11521,6 +11596,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			half _DissolveEdgeBlur1;
 			half _DissolveEdgeBlur2;
 			half _DissolveEdgeWidth;
+			half _DissolveEdgeFade;
 			half _DissolveEdgeEmission;
 			float _DissolveEdgeFlip;
 			float _DissolveEdgeHueShiftEnabled;
@@ -16369,6 +16445,8 @@ Shader ".poiyomi/Poiyomi Toon URP"
 					half edgeAlpha = _DissolveEdgeFlip ? dissolvedEdge : undissolvedEdge;
 					float edgeTotal = 2 * softness + edgeWidthAL;
 					half edgeT = saturate((softness + edgeWidthAL + (_DissolveEdgeFlip >= 0.5 ? distFromEdge : -distFromEdge)) / (edgeTotal + 0.001));
+					if (_DissolveEdgeFade > 0)
+					edgeAlpha *= smoothstep(0, _DissolveEdgeFade, edgeT);
 					half3 edgeColor = poiThemeColor(poiMods, _DissolveEdgeColor.rgb, _DissolveEdgeColorThemeIndex);
 					if (_DissolveEdgeGradient >= 0.5)
 					{
@@ -17786,7 +17864,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 						{
 							float2 poiOff = PoiShadowCleanTap(poiT) * poiShadowRadius;
 							float3 op = posWS + poiShadowT * poiOff.x + poiShadowB * poiOff.y;
-							poiShadowSum += MainLightRealtimeShadow(TransformWorldToShadowCoord(op));
+							poiShadowSum += MainLightRealtimeShadow(PoiWorldToShadowCoord(op));
 						}
 						attenShadows = smoothstep(0, 1, poiShadowSum / (POI_SHADOW_CLEAN_TAPS + 1.0));
 					}
@@ -17802,7 +17880,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 							float2 poiBase = float2(cos(poiC), sin(poiC)) * poiR; // compile-time constant
 							float2 poiOff = float2(poiCosR * poiBase.x - poiSinR * poiBase.y, poiSinR * poiBase.x + poiCosR * poiBase.y) * poiShadowRadius;
 							float3 op = posWS + poiShadowT * poiOff.x + poiShadowB * poiOff.y;
-							poiShadowSum += MainLightRealtimeShadow(TransformWorldToShadowCoord(op));
+							poiShadowSum += MainLightRealtimeShadow(PoiWorldToShadowCoord(op));
 						}
 						attenShadows = poiShadowSum / 5.0; // 4 disk taps + center
 					}
@@ -18004,13 +18082,15 @@ Shader ".poiyomi/Poiyomi Toon URP"
 				poiLight.attenShadows = poiLight.unityLight.shadowAttenuation;
 				// Inverse-square attenuation exceeds 1 near the light; the curve only shapes the 0-1 range
 				poiLight.attenDistance = poiSampleCurve4(_LightingAdditiveAttenCurve, poiLight.unityLight.distanceAttenuation) * max(poiLight.unityLight.distanceAttenuation, 1);
-				#if defined(_LIGHT_COOKIES)
+				#if defined(_LIGHT_COOKIES) || defined(POI_DYNAMIC_COOKIES)
 				#if USE_CLUSTER_LIGHT_LOOP
 				int lightBufferIndex = params.lightIndex;
 				#else
 				int lightBufferIndex = GetPerObjectLightIndex(params.lightIndex);
 				#endif
-				poiLight.lightCookie = SampleAdditionalLightCookie(lightBufferIndex, poiMesh.worldPos);
+				poiLight.lightCookie = 1;
+				POI_UNIFORM_BRANCH
+				if (_LIGHT_COOKIES) poiLight.lightCookie = SampleAdditionalLightCookie(lightBufferIndex, poiMesh.worldPos);
 				#else
 				poiLight.lightCookie = 1;
 				#endif
@@ -18151,8 +18231,10 @@ Shader ".poiyomi/Poiyomi Toon URP"
 				#elif POI_PIPE == POI_URP
 				poiLight.attenShadows = poiLight.unityLight.shadowAttenuation;
 				poiLight.attenDistance = poiLight.unityLight.distanceAttenuation;
-				#if defined(_LIGHT_COOKIES)
-				poiLight.lightCookie = SampleMainLightCookie(poiMesh.worldPos);
+				#if defined(_LIGHT_COOKIES) || defined(POI_DYNAMIC_COOKIES)
+				poiLight.lightCookie = 1;
+				POI_UNIFORM_BRANCH
+				if (_LIGHT_COOKIES && any(_MainLightColor.rgb)) poiLight.lightCookie = SampleMainLightCookie(poiMesh.worldPos);
 				#else
 				poiLight.lightCookie = 1;
 				#endif
@@ -28191,7 +28273,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 				{
 					// Local LV highlights are evaluated separately below.
 					specLight.direction = poiLight.unityLight.direction;
-					specLight.directColor = poiLight.unityLight.color.rgb * poiLight.attenDistance * poiLight.lightCookie;
+					specLight.directColor = PoiLVGrayscale(poiLight.unityLight.color.rgb * poiLight.attenDistance * poiLight.lightCookie);
 					specLight.halfDir = PoiHalfDirection(specLight.direction, poiCam.eyeViewDir);
 					specLight.nDotL = dot(poiMesh.normals[1], specLight.direction);
 					specLight.vertexNDotL = dot(poiMesh.normals[0], specLight.direction);
@@ -28565,7 +28647,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 				{
 					// poiLight already carries LV light, which is added separately below, as in R&S.
 					float3 ccHalfDir = Unity_SafeNormalize(poiLight.unityLight.direction + poiCam.eyeViewDir);
-					ccDirectColor = poiLight.unityLight.color.rgb * poiLight.attenDistance * poiLight.lightCookie;
+					ccDirectColor = PoiLVGrayscale(poiLight.unityLight.color.rgb * poiLight.attenDistance * poiLight.lightCookie);
 					clearcoatNDotL = dot(clearcoatNormal, poiLight.unityLight.direction);
 					clearcoatNDotH = dot(clearcoatNormal, ccHalfDir);
 					ccLDotH = dot(poiLight.unityLight.direction, ccHalfDir);
@@ -28782,7 +28864,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 				[branch] if (PoiLightVolumesActive())
 				{
 					PoiLVUTSLight(poiFragData, poiLight, poiCam, blendedNormal,
-					poiLight.unityLight.color.rgb * poiLight.attenDistance * poiLight.lightCookie,
+					PoiLVGrayscale(poiLight.unityLight.color.rgb * poiLight.attenDistance * poiLight.lightCookie),
 					poiLight.unityLight.direction.xyz, poiLight.attenShadows, 1, specColorBase, specularMask);
 					if (_LightingLightVolumesSpecular > 0)
 					{
@@ -29062,7 +29144,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 				float confidence = PoiLVStylizedSH(PoiLVL0, PoiLVL1r, PoiLVL1g, PoiLVL1b, volumeColor, volumeDirection);
 				if (confidence > 1e-6)
 				{
-					PoiLVLilLight(mesh, cam, volumeColor, volumeDirection, confidence,
+					PoiLVLilLight(mesh, cam, PoiLVGrayscale(volumeColor), volumeDirection, confidence,
 					specular, roughness, normal, nv, tint);
 				}
 				float3 localColor, localDirection;
@@ -29151,7 +29233,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 						[branch] if (PoiLightVolumesActive())
 						{
 							PoiLVLilLight(poiMesh, poiCam,
-							poiLight.unityLight.color.rgb * poiLight.attenDistance * poiLight.lightCookie,
+							PoiLVGrayscale(poiLight.unityLight.color.rgb * poiLight.attenDistance * poiLight.lightCookie),
 							poiLight.unityLight.direction.xyz, poiLight.attenShadowsStrength,
 							specular, roughness, specularN, specularNV, reflectionColor);
 							if (_LightingLightVolumesSpecular > 0)
@@ -31176,7 +31258,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 				poiMesh.normals[0] = i.normal.xyz;
 				poiMesh.objectScale = i.normal.w;
 				poiMesh.worldPos = i.worldPos.xyz;
-				poiMesh.vertexColor = i.vertexColor;
+				poiMesh.vertexColor = saturate(i.vertexColor);
 				
 				#if defined(POI_PASS_LILFUR)
 				float3 newTan = i.tangent.xyz - poiMesh.normals[0] * dot(poiMesh.normals[0], i.tangent.xyz);
@@ -31619,6 +31701,25 @@ Shader ".poiyomi/Poiyomi Toon URP"
 					}
 					#endif
 					PoiLVSpecularFinish();
+					//ifex _LightingLightVolumesSpecular==0 && isNotAnimated(_LightingLightVolumesSpecular)
+					#if (POI_PIPE == POI_BIRP) && defined(POI_PASS_BASE)
+					// The highlight sums are linear in light color, so graying them once here equals graying every light.
+					[branch] if (_LightingMonochromatic != 0)
+					{
+						PoiLVSHDiscColor = PoiLVGrayscale(PoiLVSHDiscColor);
+						PoiLVSpecularColor = PoiLVGrayscale(PoiLVSpecularColor);
+						#ifdef MOCHIE_PBR
+						PoiMochieLVFirst = PoiLVGrayscale(PoiMochieLVFirst);
+						PoiMochieLVFirstFresnel = PoiLVGrayscale(PoiMochieLVFirstFresnel);
+						PoiMochieLVSecondTerm = PoiLVGrayscale(PoiMochieLVSecondTerm);
+						PoiMochieLVSecondFresnel = PoiLVGrayscale(PoiMochieLVSecondFresnel);
+						#endif
+						#ifdef POI_CLEARCOAT
+						PoiClearCoatLVSpecular = PoiLVGrayscale(PoiClearCoatLVSpecular);
+						#endif
+					}
+					#endif
+					//endex
 					#if defined(_LIGHTINGMODE_REALISTIC) || defined(_LIGHTINGMODE_PBR)
 					#if !defined(LIGHTMAP_ON) && !defined(DYNAMICLIGHTMAP_ON)
 					// Without cast shadows the received sums started from L0/L1 and took the same light.
@@ -31758,7 +31859,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 				mainLight.color = _LightColor0.rgb;
 				#elif POI_PIPE == POI_URP
 				half4 poiBakedShadowMask = PoiCalculateShadowMask(i.lightmapUV.xy, poiMesh.worldPos, poiMesh.normals[1], poiCam.viewDir, poiCam.clipPos.xy);
-				mainLight = PoiGetMainLight(TransformWorldToShadowCoord(poiMesh.worldPos), poiMesh.worldPos, poiBakedShadowMask, poiLight.aoFactor);
+				mainLight = PoiGetMainLight(PoiWorldToShadowCoord(poiMesh.worldPos), poiMesh.worldPos, poiBakedShadowMask, poiLight.aoFactor);
 				#ifdef _LIGHT_LAYERS
 				uint poiMeshRenderingLayers = GetMeshRenderingLayer();
 				if (!IsMatchingLightLayer(mainLight.layerMask, poiMeshRenderingLayers))
@@ -31922,7 +32023,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 					PoiLightingDependantModules(poiLight, poiFragData, mochieBRDFData, poiMesh, poiCam, poiMods);
 					
 					// URP Lighting loop here
-					#if defined(_ADDITIONAL_LIGHTS)
+					#if defined(_ADDITIONAL_LIGHTS) || defined(_ADDITIONAL_LIGHTS_VERTEX)
 					// Forward+ loop
 					#if USE_CLUSTER_LIGHT_LOOP
 					uint poiForwardPlusLightCount = 0;
@@ -32696,7 +32797,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			#pragma skip_variants _USE_FAST_SRGB_LINEAR_CONVERSION
 			
 			#if !defined(POI_WORLD)
-			#pragma skip_variants _ADDITIONAL_LIGHTS_VERTEX LIGHTMAP_ON DYNAMICLIGHTMAP_ON LIGHTMAP_SHADOW_MIXING SHADOWS_SHADOWMASK DIRLIGHTMAP_COMBINED _MIXED_LIGHTING_SUBTRACTIVE
+			#pragma skip_variants LIGHTMAP_ON DYNAMICLIGHTMAP_ON LIGHTMAP_SHADOW_MIXING SHADOWS_SHADOWMASK DIRLIGHTMAP_COMBINED _MIXED_LIGHTING_SUBTRACTIVE
 			#endif
 			
 			//ifex _GlobalMaskTexturesEnable==0
@@ -32860,12 +32961,15 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			#if POI_PIPE == POI_URP
 			#pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
 			
-			#if UNITY_VERSION >= 600000
+			#if UNITY_VERSION >= 60010000
 			#pragma multi_compile _ _CLUSTER_LIGHT_LOOP
 			#else
 			#pragma multi_compile _ _FORWARD_PLUS
 			#endif
 			
+			#if defined(SHADER_API_MOBILE)
+			#pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS_VERTEX
+			#endif
 			#pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
 			#pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
 			#pragma multi_compile_fragment _ _LIGHT_LAYERS
@@ -32873,17 +32977,30 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			#pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
 			#pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
 			
+			#if UNITY_VERSION >= 60000000 && !defined(SHADER_API_MOBILE)
+			#define POI_DYNAMIC_COOKIES
+			#pragma dynamic_branch _ _LIGHT_COOKIES
+			#else
 			#pragma multi_compile_fragment _ _LIGHT_COOKIES
+			#endif
 			
+			#if UNITY_VERSION >= 202200
 			#pragma dynamic_branch _ FOG_LINEAR
 			#pragma dynamic_branch _ FOG_EXP
 			#pragma dynamic_branch _ FOG_EXP2
+			#else
+			#pragma multi_compile_fragment _ FOG_LINEAR FOG_EXP FOG_EXP2
+			#endif
 			#endif
 			
 			#if POI_PIPE == POI_BIRP
+			#if UNITY_VERSION >= 202200
 			#pragma dynamic_branch _ FOG_LINEAR
 			#pragma dynamic_branch _ FOG_EXP
 			#pragma dynamic_branch _ FOG_EXP2
+			#else
+			#pragma multi_compile_fragment _ FOG_LINEAR FOG_EXP FOG_EXP2
+			#endif
 			#pragma multi_compile_fwdbase
 			#pragma multi_compile_fragment _ VERTEXLIGHT_ON
 			#endif
@@ -35073,6 +35190,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			half _DissolveEdgeBlur1;
 			half _DissolveEdgeBlur2;
 			half _DissolveEdgeWidth;
+			half _DissolveEdgeFade;
 			half _DissolveEdgeEmission;
 			float _DissolveEdgeFlip;
 			float _DissolveEdgeHueShiftEnabled;
@@ -37807,6 +37925,8 @@ Shader ".poiyomi/Poiyomi Toon URP"
 					half edgeAlpha = _DissolveEdgeFlip ? dissolvedEdge : undissolvedEdge;
 					float edgeTotal = 2 * softness + edgeWidthAL;
 					half edgeT = saturate((softness + edgeWidthAL + (_DissolveEdgeFlip >= 0.5 ? distFromEdge : -distFromEdge)) / (edgeTotal + 0.001));
+					if (_DissolveEdgeFade > 0)
+					edgeAlpha *= smoothstep(0, _DissolveEdgeFade, edgeT);
 					half3 edgeColor = poiThemeColor(poiMods, _DissolveEdgeColor.rgb, _DissolveEdgeColorThemeIndex);
 					if (_DissolveEdgeGradient >= 0.5)
 					{
@@ -39224,7 +39344,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 						{
 							float2 poiOff = PoiShadowCleanTap(poiT) * poiShadowRadius;
 							float3 op = posWS + poiShadowT * poiOff.x + poiShadowB * poiOff.y;
-							poiShadowSum += MainLightRealtimeShadow(TransformWorldToShadowCoord(op));
+							poiShadowSum += MainLightRealtimeShadow(PoiWorldToShadowCoord(op));
 						}
 						attenShadows = smoothstep(0, 1, poiShadowSum / (POI_SHADOW_CLEAN_TAPS + 1.0));
 					}
@@ -39240,7 +39360,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 							float2 poiBase = float2(cos(poiC), sin(poiC)) * poiR; // compile-time constant
 							float2 poiOff = float2(poiCosR * poiBase.x - poiSinR * poiBase.y, poiSinR * poiBase.x + poiCosR * poiBase.y) * poiShadowRadius;
 							float3 op = posWS + poiShadowT * poiOff.x + poiShadowB * poiOff.y;
-							poiShadowSum += MainLightRealtimeShadow(TransformWorldToShadowCoord(op));
+							poiShadowSum += MainLightRealtimeShadow(PoiWorldToShadowCoord(op));
 						}
 						attenShadows = poiShadowSum / 5.0; // 4 disk taps + center
 					}
@@ -39442,13 +39562,15 @@ Shader ".poiyomi/Poiyomi Toon URP"
 				poiLight.attenShadows = poiLight.unityLight.shadowAttenuation;
 				// Inverse-square attenuation exceeds 1 near the light; the curve only shapes the 0-1 range
 				poiLight.attenDistance = poiSampleCurve4(_LightingAdditiveAttenCurve, poiLight.unityLight.distanceAttenuation) * max(poiLight.unityLight.distanceAttenuation, 1);
-				#if defined(_LIGHT_COOKIES)
+				#if defined(_LIGHT_COOKIES) || defined(POI_DYNAMIC_COOKIES)
 				#if USE_CLUSTER_LIGHT_LOOP
 				int lightBufferIndex = params.lightIndex;
 				#else
 				int lightBufferIndex = GetPerObjectLightIndex(params.lightIndex);
 				#endif
-				poiLight.lightCookie = SampleAdditionalLightCookie(lightBufferIndex, poiMesh.worldPos);
+				poiLight.lightCookie = 1;
+				POI_UNIFORM_BRANCH
+				if (_LIGHT_COOKIES) poiLight.lightCookie = SampleAdditionalLightCookie(lightBufferIndex, poiMesh.worldPos);
 				#else
 				poiLight.lightCookie = 1;
 				#endif
@@ -39589,8 +39711,10 @@ Shader ".poiyomi/Poiyomi Toon URP"
 				#elif POI_PIPE == POI_URP
 				poiLight.attenShadows = poiLight.unityLight.shadowAttenuation;
 				poiLight.attenDistance = poiLight.unityLight.distanceAttenuation;
-				#if defined(_LIGHT_COOKIES)
-				poiLight.lightCookie = SampleMainLightCookie(poiMesh.worldPos);
+				#if defined(_LIGHT_COOKIES) || defined(POI_DYNAMIC_COOKIES)
+				poiLight.lightCookie = 1;
+				POI_UNIFORM_BRANCH
+				if (_LIGHT_COOKIES && any(_MainLightColor.rgb)) poiLight.lightCookie = SampleMainLightCookie(poiMesh.worldPos);
 				#else
 				poiLight.lightCookie = 1;
 				#endif
@@ -45884,7 +46008,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 				poiMesh.normals[0] = i.normal.xyz;
 				poiMesh.objectScale = i.normal.w;
 				poiMesh.worldPos = i.worldPos.xyz;
-				poiMesh.vertexColor = i.vertexColor;
+				poiMesh.vertexColor = saturate(i.vertexColor);
 				
 				#if defined(POI_PASS_LILFUR)
 				float3 newTan = i.tangent.xyz - poiMesh.normals[0] * dot(poiMesh.normals[0], i.tangent.xyz);
@@ -46327,6 +46451,25 @@ Shader ".poiyomi/Poiyomi Toon URP"
 					}
 					#endif
 					PoiLVSpecularFinish();
+					//ifex _LightingLightVolumesSpecular==0 && isNotAnimated(_LightingLightVolumesSpecular)
+					#if (POI_PIPE == POI_BIRP) && defined(POI_PASS_BASE)
+					// The highlight sums are linear in light color, so graying them once here equals graying every light.
+					[branch] if (_LightingMonochromatic != 0)
+					{
+						PoiLVSHDiscColor = PoiLVGrayscale(PoiLVSHDiscColor);
+						PoiLVSpecularColor = PoiLVGrayscale(PoiLVSpecularColor);
+						#ifdef MOCHIE_PBR
+						PoiMochieLVFirst = PoiLVGrayscale(PoiMochieLVFirst);
+						PoiMochieLVFirstFresnel = PoiLVGrayscale(PoiMochieLVFirstFresnel);
+						PoiMochieLVSecondTerm = PoiLVGrayscale(PoiMochieLVSecondTerm);
+						PoiMochieLVSecondFresnel = PoiLVGrayscale(PoiMochieLVSecondFresnel);
+						#endif
+						#ifdef POI_CLEARCOAT
+						PoiClearCoatLVSpecular = PoiLVGrayscale(PoiClearCoatLVSpecular);
+						#endif
+					}
+					#endif
+					//endex
 					#if defined(_LIGHTINGMODE_REALISTIC) || defined(_LIGHTINGMODE_PBR)
 					#if !defined(LIGHTMAP_ON) && !defined(DYNAMICLIGHTMAP_ON)
 					// Without cast shadows the received sums started from L0/L1 and took the same light.
@@ -46466,7 +46609,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 				mainLight.color = _LightColor0.rgb;
 				#elif POI_PIPE == POI_URP
 				half4 poiBakedShadowMask = PoiCalculateShadowMask(i.lightmapUV.xy, poiMesh.worldPos, poiMesh.normals[1], poiCam.viewDir, poiCam.clipPos.xy);
-				mainLight = PoiGetMainLight(TransformWorldToShadowCoord(poiMesh.worldPos), poiMesh.worldPos, poiBakedShadowMask, poiLight.aoFactor);
+				mainLight = PoiGetMainLight(PoiWorldToShadowCoord(poiMesh.worldPos), poiMesh.worldPos, poiBakedShadowMask, poiLight.aoFactor);
 				#ifdef _LIGHT_LAYERS
 				uint poiMeshRenderingLayers = GetMeshRenderingLayer();
 				if (!IsMatchingLightLayer(mainLight.layerMask, poiMeshRenderingLayers))
@@ -46610,7 +46753,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 					PoiLightingDependantModules(poiLight, poiFragData, mochieBRDFData, poiMesh, poiCam, poiMods);
 					
 					// URP Lighting loop here
-					#if defined(_ADDITIONAL_LIGHTS)
+					#if defined(_ADDITIONAL_LIGHTS) || defined(_ADDITIONAL_LIGHTS_VERTEX)
 					// Forward+ loop
 					#if USE_CLUSTER_LIGHT_LOOP
 					uint poiForwardPlusLightCount = 0;
@@ -46997,7 +47140,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			#pragma skip_variants _USE_FAST_SRGB_LINEAR_CONVERSION
 			
 			#if !defined(POI_WORLD)
-			#pragma skip_variants _ADDITIONAL_LIGHTS_VERTEX LIGHTMAP_ON DYNAMICLIGHTMAP_ON LIGHTMAP_SHADOW_MIXING SHADOWS_SHADOWMASK DIRLIGHTMAP_COMBINED _MIXED_LIGHTING_SUBTRACTIVE
+			#pragma skip_variants LIGHTMAP_ON DYNAMICLIGHTMAP_ON LIGHTMAP_SHADOW_MIXING SHADOWS_SHADOWMASK DIRLIGHTMAP_COMBINED _MIXED_LIGHTING_SUBTRACTIVE
 			#endif
 			
 			//ifex _GlobalMaskTexturesEnable==0
@@ -47161,12 +47304,15 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			#if POI_PIPE == POI_URP
 			#pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
 			
-			#if UNITY_VERSION >= 600000
+			#if UNITY_VERSION >= 60010000
 			#pragma multi_compile _ _CLUSTER_LIGHT_LOOP
 			#else
 			#pragma multi_compile _ _FORWARD_PLUS
 			#endif
 			
+			#if defined(SHADER_API_MOBILE)
+			#pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS_VERTEX
+			#endif
 			#pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
 			#pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
 			#pragma multi_compile_fragment _ _LIGHT_LAYERS
@@ -47174,15 +47320,28 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			#pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
 			#pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
 			
+			#if UNITY_VERSION >= 60000000 && !defined(SHADER_API_MOBILE)
+			#define POI_DYNAMIC_COOKIES
+			#pragma dynamic_branch _ _LIGHT_COOKIES
+			#else
 			#pragma multi_compile_fragment _ _LIGHT_COOKIES
+			#endif
 			
+			#if UNITY_VERSION >= 202200
 			#pragma dynamic_branch _ FOG_LINEAR
 			#pragma dynamic_branch _ FOG_EXP
 			#pragma dynamic_branch _ FOG_EXP2
 			#else
+			#pragma multi_compile_fragment _ FOG_LINEAR FOG_EXP FOG_EXP2
+			#endif
+			#else
+			#if UNITY_VERSION >= 202200
 			#pragma dynamic_branch _ FOG_LINEAR
 			#pragma dynamic_branch _ FOG_EXP
 			#pragma dynamic_branch _ FOG_EXP2
+			#else
+			#pragma multi_compile_fragment _ FOG_LINEAR FOG_EXP FOG_EXP2
+			#endif
 			#pragma multi_compile_fwdbase
 			#pragma multi_compile_fragment _ VERTEXLIGHT_ON
 			#endif
@@ -49938,6 +50097,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			half _DissolveEdgeBlur1;
 			half _DissolveEdgeBlur2;
 			half _DissolveEdgeWidth;
+			half _DissolveEdgeFade;
 			half _DissolveEdgeEmission;
 			float _DissolveEdgeFlip;
 			float _DissolveEdgeHueShiftEnabled;
@@ -52104,6 +52264,8 @@ Shader ".poiyomi/Poiyomi Toon URP"
 					half edgeAlpha = _DissolveEdgeFlip ? dissolvedEdge : undissolvedEdge;
 					float edgeTotal = 2 * softness + edgeWidthAL;
 					half edgeT = saturate((softness + edgeWidthAL + (_DissolveEdgeFlip >= 0.5 ? distFromEdge : -distFromEdge)) / (edgeTotal + 0.001));
+					if (_DissolveEdgeFade > 0)
+					edgeAlpha *= smoothstep(0, _DissolveEdgeFade, edgeT);
 					half3 edgeColor = poiThemeColor(poiMods, _DissolveEdgeColor.rgb, _DissolveEdgeColorThemeIndex);
 					if (_DissolveEdgeGradient >= 0.5)
 					{
@@ -53521,7 +53683,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 						{
 							float2 poiOff = PoiShadowCleanTap(poiT) * poiShadowRadius;
 							float3 op = posWS + poiShadowT * poiOff.x + poiShadowB * poiOff.y;
-							poiShadowSum += MainLightRealtimeShadow(TransformWorldToShadowCoord(op));
+							poiShadowSum += MainLightRealtimeShadow(PoiWorldToShadowCoord(op));
 						}
 						attenShadows = smoothstep(0, 1, poiShadowSum / (POI_SHADOW_CLEAN_TAPS + 1.0));
 					}
@@ -53537,7 +53699,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 							float2 poiBase = float2(cos(poiC), sin(poiC)) * poiR; // compile-time constant
 							float2 poiOff = float2(poiCosR * poiBase.x - poiSinR * poiBase.y, poiSinR * poiBase.x + poiCosR * poiBase.y) * poiShadowRadius;
 							float3 op = posWS + poiShadowT * poiOff.x + poiShadowB * poiOff.y;
-							poiShadowSum += MainLightRealtimeShadow(TransformWorldToShadowCoord(op));
+							poiShadowSum += MainLightRealtimeShadow(PoiWorldToShadowCoord(op));
 						}
 						attenShadows = poiShadowSum / 5.0; // 4 disk taps + center
 					}
@@ -53739,13 +53901,15 @@ Shader ".poiyomi/Poiyomi Toon URP"
 				poiLight.attenShadows = poiLight.unityLight.shadowAttenuation;
 				// Inverse-square attenuation exceeds 1 near the light; the curve only shapes the 0-1 range
 				poiLight.attenDistance = poiSampleCurve4(_LightingAdditiveAttenCurve, poiLight.unityLight.distanceAttenuation) * max(poiLight.unityLight.distanceAttenuation, 1);
-				#if defined(_LIGHT_COOKIES)
+				#if defined(_LIGHT_COOKIES) || defined(POI_DYNAMIC_COOKIES)
 				#if USE_CLUSTER_LIGHT_LOOP
 				int lightBufferIndex = params.lightIndex;
 				#else
 				int lightBufferIndex = GetPerObjectLightIndex(params.lightIndex);
 				#endif
-				poiLight.lightCookie = SampleAdditionalLightCookie(lightBufferIndex, poiMesh.worldPos);
+				poiLight.lightCookie = 1;
+				POI_UNIFORM_BRANCH
+				if (_LIGHT_COOKIES) poiLight.lightCookie = SampleAdditionalLightCookie(lightBufferIndex, poiMesh.worldPos);
 				#else
 				poiLight.lightCookie = 1;
 				#endif
@@ -53886,8 +54050,10 @@ Shader ".poiyomi/Poiyomi Toon URP"
 				#elif POI_PIPE == POI_URP
 				poiLight.attenShadows = poiLight.unityLight.shadowAttenuation;
 				poiLight.attenDistance = poiLight.unityLight.distanceAttenuation;
-				#if defined(_LIGHT_COOKIES)
-				poiLight.lightCookie = SampleMainLightCookie(poiMesh.worldPos);
+				#if defined(_LIGHT_COOKIES) || defined(POI_DYNAMIC_COOKIES)
+				poiLight.lightCookie = 1;
+				POI_UNIFORM_BRANCH
+				if (_LIGHT_COOKIES && any(_MainLightColor.rgb)) poiLight.lightCookie = SampleMainLightCookie(poiMesh.worldPos);
 				#else
 				poiLight.lightCookie = 1;
 				#endif
@@ -60181,7 +60347,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 				poiMesh.normals[0] = i.normal.xyz;
 				poiMesh.objectScale = i.normal.w;
 				poiMesh.worldPos = i.worldPos.xyz;
-				poiMesh.vertexColor = i.vertexColor;
+				poiMesh.vertexColor = saturate(i.vertexColor);
 				
 				#if defined(POI_PASS_LILFUR)
 				float3 newTan = i.tangent.xyz - poiMesh.normals[0] * dot(poiMesh.normals[0], i.tangent.xyz);
@@ -60624,6 +60790,25 @@ Shader ".poiyomi/Poiyomi Toon URP"
 					}
 					#endif
 					PoiLVSpecularFinish();
+					//ifex _LightingLightVolumesSpecular==0 && isNotAnimated(_LightingLightVolumesSpecular)
+					#if (POI_PIPE == POI_BIRP) && defined(POI_PASS_BASE)
+					// The highlight sums are linear in light color, so graying them once here equals graying every light.
+					[branch] if (_LightingMonochromatic != 0)
+					{
+						PoiLVSHDiscColor = PoiLVGrayscale(PoiLVSHDiscColor);
+						PoiLVSpecularColor = PoiLVGrayscale(PoiLVSpecularColor);
+						#ifdef MOCHIE_PBR
+						PoiMochieLVFirst = PoiLVGrayscale(PoiMochieLVFirst);
+						PoiMochieLVFirstFresnel = PoiLVGrayscale(PoiMochieLVFirstFresnel);
+						PoiMochieLVSecondTerm = PoiLVGrayscale(PoiMochieLVSecondTerm);
+						PoiMochieLVSecondFresnel = PoiLVGrayscale(PoiMochieLVSecondFresnel);
+						#endif
+						#ifdef POI_CLEARCOAT
+						PoiClearCoatLVSpecular = PoiLVGrayscale(PoiClearCoatLVSpecular);
+						#endif
+					}
+					#endif
+					//endex
 					#if defined(_LIGHTINGMODE_REALISTIC) || defined(_LIGHTINGMODE_PBR)
 					#if !defined(LIGHTMAP_ON) && !defined(DYNAMICLIGHTMAP_ON)
 					// Without cast shadows the received sums started from L0/L1 and took the same light.
@@ -60763,7 +60948,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 				mainLight.color = _LightColor0.rgb;
 				#elif POI_PIPE == POI_URP
 				half4 poiBakedShadowMask = PoiCalculateShadowMask(i.lightmapUV.xy, poiMesh.worldPos, poiMesh.normals[1], poiCam.viewDir, poiCam.clipPos.xy);
-				mainLight = PoiGetMainLight(TransformWorldToShadowCoord(poiMesh.worldPos), poiMesh.worldPos, poiBakedShadowMask, poiLight.aoFactor);
+				mainLight = PoiGetMainLight(PoiWorldToShadowCoord(poiMesh.worldPos), poiMesh.worldPos, poiBakedShadowMask, poiLight.aoFactor);
 				#ifdef _LIGHT_LAYERS
 				uint poiMeshRenderingLayers = GetMeshRenderingLayer();
 				if (!IsMatchingLightLayer(mainLight.layerMask, poiMeshRenderingLayers))
@@ -60907,7 +61092,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 					PoiLightingDependantModules(poiLight, poiFragData, mochieBRDFData, poiMesh, poiCam, poiMods);
 					
 					// URP Lighting loop here
-					#if defined(_ADDITIONAL_LIGHTS)
+					#if defined(_ADDITIONAL_LIGHTS) || defined(_ADDITIONAL_LIGHTS_VERTEX)
 					// Forward+ loop
 					#if USE_CLUSTER_LIGHT_LOOP
 					uint poiForwardPlusLightCount = 0;
@@ -61282,7 +61467,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			#pragma skip_variants _USE_FAST_SRGB_LINEAR_CONVERSION
 			
 			#if !defined(POI_WORLD)
-			#pragma skip_variants _ADDITIONAL_LIGHTS_VERTEX LIGHTMAP_ON DYNAMICLIGHTMAP_ON LIGHTMAP_SHADOW_MIXING SHADOWS_SHADOWMASK DIRLIGHTMAP_COMBINED _MIXED_LIGHTING_SUBTRACTIVE
+			#pragma skip_variants LIGHTMAP_ON DYNAMICLIGHTMAP_ON LIGHTMAP_SHADOW_MIXING SHADOWS_SHADOWMASK DIRLIGHTMAP_COMBINED _MIXED_LIGHTING_SUBTRACTIVE
 			#endif
 			
 			//ifex _GlobalMaskTexturesEnable==0
@@ -61388,9 +61573,13 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			#pragma multi_compile _ LOD_FADE_CROSSFADE
 			#endif
 			#else
+			#if UNITY_VERSION >= 202200
 			#pragma dynamic_branch _ FOG_LINEAR
 			#pragma dynamic_branch _ FOG_EXP
 			#pragma dynamic_branch _ FOG_EXP2
+			#else
+			#pragma multi_compile_fragment _ FOG_LINEAR FOG_EXP FOG_EXP2
+			#endif
 			#pragma multi_compile_shadowcaster
 			#ifdef POI_WORLD
 			#pragma multi_compile _ LOD_FADE_CROSSFADE
@@ -62573,6 +62762,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			half _DissolveEdgeBlur1;
 			half _DissolveEdgeBlur2;
 			half _DissolveEdgeWidth;
+			half _DissolveEdgeFade;
 			half _DissolveEdgeEmission;
 			float _DissolveEdgeFlip;
 			float _DissolveEdgeHueShiftEnabled;
@@ -64423,6 +64613,8 @@ Shader ".poiyomi/Poiyomi Toon URP"
 					half edgeAlpha = _DissolveEdgeFlip ? dissolvedEdge : undissolvedEdge;
 					float edgeTotal = 2 * softness + edgeWidthAL;
 					half edgeT = saturate((softness + edgeWidthAL + (_DissolveEdgeFlip >= 0.5 ? distFromEdge : -distFromEdge)) / (edgeTotal + 0.001));
+					if (_DissolveEdgeFade > 0)
+					edgeAlpha *= smoothstep(0, _DissolveEdgeFade, edgeT);
 					half3 edgeColor = poiThemeColor(poiMods, _DissolveEdgeColor.rgb, _DissolveEdgeColorThemeIndex);
 					if (_DissolveEdgeGradient >= 0.5)
 					{
@@ -68222,7 +68414,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 				poiMesh.normals[0] = i.normal.xyz;
 				poiMesh.objectScale = i.normal.w;
 				poiMesh.worldPos = i.worldPos.xyz;
-				poiMesh.vertexColor = i.vertexColor;
+				poiMesh.vertexColor = saturate(i.vertexColor);
 				
 				#if defined(POI_PASS_LILFUR)
 				float3 newTan = i.tangent.xyz - poiMesh.normals[0] * dot(poiMesh.normals[0], i.tangent.xyz);
@@ -68682,7 +68874,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			#pragma skip_variants _USE_FAST_SRGB_LINEAR_CONVERSION
 			
 			#if !defined(POI_WORLD)
-			#pragma skip_variants _ADDITIONAL_LIGHTS_VERTEX LIGHTMAP_ON DYNAMICLIGHTMAP_ON LIGHTMAP_SHADOW_MIXING SHADOWS_SHADOWMASK DIRLIGHTMAP_COMBINED _MIXED_LIGHTING_SUBTRACTIVE
+			#pragma skip_variants LIGHTMAP_ON DYNAMICLIGHTMAP_ON LIGHTMAP_SHADOW_MIXING SHADOWS_SHADOWMASK DIRLIGHTMAP_COMBINED _MIXED_LIGHTING_SUBTRACTIVE
 			#endif
 			
 			//ifex _GlobalMaskTexturesEnable==0
@@ -70178,6 +70370,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			half _DissolveEdgeBlur1;
 			half _DissolveEdgeBlur2;
 			half _DissolveEdgeWidth;
+			half _DissolveEdgeFade;
 			half _DissolveEdgeEmission;
 			float _DissolveEdgeFlip;
 			float _DissolveEdgeHueShiftEnabled;
@@ -72050,6 +72243,8 @@ Shader ".poiyomi/Poiyomi Toon URP"
 					half edgeAlpha = _DissolveEdgeFlip ? dissolvedEdge : undissolvedEdge;
 					float edgeTotal = 2 * softness + edgeWidthAL;
 					half edgeT = saturate((softness + edgeWidthAL + (_DissolveEdgeFlip >= 0.5 ? distFromEdge : -distFromEdge)) / (edgeTotal + 0.001));
+					if (_DissolveEdgeFade > 0)
+					edgeAlpha *= smoothstep(0, _DissolveEdgeFade, edgeT);
 					half3 edgeColor = poiThemeColor(poiMods, _DissolveEdgeColor.rgb, _DissolveEdgeColorThemeIndex);
 					if (_DissolveEdgeGradient >= 0.5)
 					{
@@ -75727,7 +75922,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 				poiMesh.normals[0] = i.normal.xyz;
 				poiMesh.objectScale = i.normal.w;
 				poiMesh.worldPos = i.worldPos.xyz;
-				poiMesh.vertexColor = i.vertexColor;
+				poiMesh.vertexColor = saturate(i.vertexColor);
 				
 				#if defined(POI_PASS_LILFUR)
 				float3 newTan = i.tangent.xyz - poiMesh.normals[0] * dot(poiMesh.normals[0], i.tangent.xyz);
@@ -76154,7 +76349,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			//endex
 			
 			#define POI_PASS_DEPTH_NORMALS
-			#if POI_PIPE == POI_URP
+			#if POI_PIPE == POI_URP && UNITY_VERSION >= 202220
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
 			#endif
 			
@@ -76180,7 +76375,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			#pragma skip_variants _USE_FAST_SRGB_LINEAR_CONVERSION
 			
 			#if !defined(POI_WORLD)
-			#pragma skip_variants _ADDITIONAL_LIGHTS_VERTEX LIGHTMAP_ON DYNAMICLIGHTMAP_ON LIGHTMAP_SHADOW_MIXING SHADOWS_SHADOWMASK DIRLIGHTMAP_COMBINED _MIXED_LIGHTING_SUBTRACTIVE
+			#pragma skip_variants LIGHTMAP_ON DYNAMICLIGHTMAP_ON LIGHTMAP_SHADOW_MIXING SHADOWS_SHADOWMASK DIRLIGHTMAP_COMBINED _MIXED_LIGHTING_SUBTRACTIVE
 			#endif
 			
 			//ifex _GlobalMaskTexturesEnable==0
@@ -77676,6 +77871,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			half _DissolveEdgeBlur1;
 			half _DissolveEdgeBlur2;
 			half _DissolveEdgeWidth;
+			half _DissolveEdgeFade;
 			half _DissolveEdgeEmission;
 			float _DissolveEdgeFlip;
 			float _DissolveEdgeHueShiftEnabled;
@@ -79548,6 +79744,8 @@ Shader ".poiyomi/Poiyomi Toon URP"
 					half edgeAlpha = _DissolveEdgeFlip ? dissolvedEdge : undissolvedEdge;
 					float edgeTotal = 2 * softness + edgeWidthAL;
 					half edgeT = saturate((softness + edgeWidthAL + (_DissolveEdgeFlip >= 0.5 ? distFromEdge : -distFromEdge)) / (edgeTotal + 0.001));
+					if (_DissolveEdgeFade > 0)
+					edgeAlpha *= smoothstep(0, _DissolveEdgeFade, edgeT);
 					half3 edgeColor = poiThemeColor(poiMods, _DissolveEdgeColor.rgb, _DissolveEdgeColorThemeIndex);
 					if (_DissolveEdgeGradient >= 0.5)
 					{
@@ -83169,7 +83367,11 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			#if POI_PIPE == POI_URP
 			,out half4 outNormalWS : SV_Target0
 			#ifdef _WRITE_RENDERING_LAYERS
+			#if UNITY_VERSION >= 60020000
 			,out uint outRenderingLayers : SV_Target1
+			#else
+			,out float4 outRenderingLayers : SV_Target1
+			#endif
 			#endif
 			#endif
 			)
@@ -83229,7 +83431,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 				poiMesh.normals[0] = i.normal.xyz;
 				poiMesh.objectScale = i.normal.w;
 				poiMesh.worldPos = i.worldPos.xyz;
-				poiMesh.vertexColor = i.vertexColor;
+				poiMesh.vertexColor = saturate(i.vertexColor);
 				
 				#if defined(POI_PASS_LILFUR)
 				float3 newTan = i.tangent.xyz - poiMesh.normals[0] * dot(poiMesh.normals[0], i.tangent.xyz);
@@ -83593,7 +83795,11 @@ Shader ".poiyomi/Poiyomi Toon URP"
 				float3 normalWS = NormalizeNormalPerPixel(poiMesh.normals[0]);
 				outNormalWS = half4(normalWS, 0.0) + POI_SAFE_MAINTEX_RGB0;
 				#ifdef _WRITE_RENDERING_LAYERS
+				#if UNITY_VERSION >= 60020000
 				outRenderingLayers = EncodeMeshRenderingLayer();
+				#else
+				outRenderingLayers = float4(EncodeMeshRenderingLayer(GetMeshRenderingLayer()), 0, 0, 0);
+				#endif
 				#endif
 				#else
 				return float4(0, 1, 0, 1);
@@ -83675,7 +83881,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			#pragma skip_variants _USE_FAST_SRGB_LINEAR_CONVERSION
 			
 			#if !defined(POI_WORLD)
-			#pragma skip_variants _ADDITIONAL_LIGHTS_VERTEX LIGHTMAP_ON DYNAMICLIGHTMAP_ON LIGHTMAP_SHADOW_MIXING SHADOWS_SHADOWMASK DIRLIGHTMAP_COMBINED _MIXED_LIGHTING_SUBTRACTIVE
+			#pragma skip_variants LIGHTMAP_ON DYNAMICLIGHTMAP_ON LIGHTMAP_SHADOW_MIXING SHADOWS_SHADOWMASK DIRLIGHTMAP_COMBINED _MIXED_LIGHTING_SUBTRACTIVE
 			#endif
 			
 			//ifex _GlobalMaskTexturesEnable==0
@@ -84876,6 +85082,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 			half _DissolveEdgeBlur1;
 			half _DissolveEdgeBlur2;
 			half _DissolveEdgeWidth;
+			half _DissolveEdgeFade;
 			half _DissolveEdgeEmission;
 			float _DissolveEdgeFlip;
 			float _DissolveEdgeHueShiftEnabled;
@@ -86384,6 +86591,8 @@ Shader ".poiyomi/Poiyomi Toon URP"
 					half edgeAlpha = _DissolveEdgeFlip ? dissolvedEdge : undissolvedEdge;
 					float edgeTotal = 2 * softness + edgeWidthAL;
 					half edgeT = saturate((softness + edgeWidthAL + (_DissolveEdgeFlip >= 0.5 ? distFromEdge : -distFromEdge)) / (edgeTotal + 0.001));
+					if (_DissolveEdgeFade > 0)
+					edgeAlpha *= smoothstep(0, _DissolveEdgeFade, edgeT);
 					half3 edgeColor = poiThemeColor(poiMods, _DissolveEdgeColor.rgb, _DissolveEdgeColorThemeIndex);
 					if (_DissolveEdgeGradient >= 0.5)
 					{
@@ -89282,7 +89491,7 @@ Shader ".poiyomi/Poiyomi Toon URP"
 				poiMesh.normals[0] = i.normal.xyz;
 				poiMesh.objectScale = i.normal.w;
 				poiMesh.worldPos = i.worldPos.xyz;
-				poiMesh.vertexColor = i.vertexColor;
+				poiMesh.vertexColor = saturate(i.vertexColor);
 				
 				#if defined(POI_PASS_LILFUR)
 				float3 newTan = i.tangent.xyz - poiMesh.normals[0] * dot(poiMesh.normals[0], i.tangent.xyz);

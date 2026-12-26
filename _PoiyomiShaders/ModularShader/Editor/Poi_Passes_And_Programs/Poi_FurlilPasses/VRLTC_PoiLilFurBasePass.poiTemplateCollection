@@ -64,12 +64,15 @@ Blend [_FurSrcBlend] [_FurDstBlend], [_FurSrcBlendAlpha] [_FurDstBlendAlpha]
 #if POI_PIPE == POI_URP
     #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
 
-    #if UNITY_VERSION >= 600000
+    #if UNITY_VERSION >= 60010000
         #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
     #else
         #pragma multi_compile _ _FORWARD_PLUS
     #endif
 
+    #if defined(SHADER_API_MOBILE)
+        #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS_VERTEX
+    #endif
     #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
     #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
     #pragma multi_compile_fragment _ _LIGHT_LAYERS
@@ -77,17 +80,30 @@ Blend [_FurSrcBlend] [_FurDstBlend], [_FurSrcBlendAlpha] [_FurDstBlendAlpha]
     #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
     #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
 
-    #pragma multi_compile_fragment _ _LIGHT_COOKIES
+    #if UNITY_VERSION >= 60000000 && !defined(SHADER_API_MOBILE)
+        #define POI_DYNAMIC_COOKIES
+        #pragma dynamic_branch _ _LIGHT_COOKIES
+    #else
+        #pragma multi_compile_fragment _ _LIGHT_COOKIES
+    #endif
 
-    #pragma dynamic_branch _ FOG_LINEAR
-    #pragma dynamic_branch _ FOG_EXP
-    #pragma dynamic_branch _ FOG_EXP2
+    #if UNITY_VERSION >= 202200
+        #pragma dynamic_branch _ FOG_LINEAR
+        #pragma dynamic_branch _ FOG_EXP
+        #pragma dynamic_branch _ FOG_EXP2
+    #else
+        #pragma multi_compile_fragment _ FOG_LINEAR FOG_EXP FOG_EXP2
+    #endif
 #endif
 
 #if POI_PIPE == POI_BIRP
-    #pragma dynamic_branch _ FOG_LINEAR
-    #pragma dynamic_branch _ FOG_EXP
-    #pragma dynamic_branch _ FOG_EXP2
+    #if UNITY_VERSION >= 202200
+        #pragma dynamic_branch _ FOG_LINEAR
+        #pragma dynamic_branch _ FOG_EXP
+        #pragma dynamic_branch _ FOG_EXP2
+    #else
+        #pragma multi_compile_fragment _ FOG_LINEAR FOG_EXP FOG_EXP2
+    #endif
     #pragma multi_compile_fwdbase
     #pragma multi_compile_fragment _ VERTEXLIGHT_ON
 #endif
@@ -101,9 +117,13 @@ Blend [_FurSrcBlend] [_FurDstBlend], [_FurSrcBlendAlpha] [_FurDstBlendAlpha]
 #T#LilFurPrePassOnlyKeywords
 #pragma multi_compile_fwdbase
 #pragma multi_compile_instancing
-#pragma dynamic_branch _ FOG_LINEAR
-#pragma dynamic_branch _ FOG_EXP
-#pragma dynamic_branch _ FOG_EXP2
+#if UNITY_VERSION >= 202200
+    #pragma dynamic_branch _ FOG_LINEAR
+    #pragma dynamic_branch _ FOG_EXP
+    #pragma dynamic_branch _ FOG_EXP2
+#else
+    #pragma multi_compile_fragment _ FOG_LINEAR FOG_EXP FOG_EXP2
+#endif
 #pragma multi_compile_fragment _ VERTEXLIGHT_ON
 #define POI_PASS_BASE
 #define POI_PASS_LILFUR

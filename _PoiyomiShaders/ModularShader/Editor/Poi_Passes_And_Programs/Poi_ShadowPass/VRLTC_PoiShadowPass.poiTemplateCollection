@@ -30,9 +30,13 @@ Blend [_SrcBlend] [_DstBlend], [_SrcBlendAlpha] [_DstBlendAlpha]
         #pragma multi_compile _ LOD_FADE_CROSSFADE
     #endif
 #else
-    #pragma dynamic_branch _ FOG_LINEAR
-    #pragma dynamic_branch _ FOG_EXP
-    #pragma dynamic_branch _ FOG_EXP2
+    #if UNITY_VERSION >= 202200
+        #pragma dynamic_branch _ FOG_LINEAR
+        #pragma dynamic_branch _ FOG_EXP
+        #pragma dynamic_branch _ FOG_EXP2
+    #else
+        #pragma multi_compile_fragment _ FOG_LINEAR FOG_EXP FOG_EXP2
+    #endif
     #pragma multi_compile_shadowcaster
     #ifdef POI_WORLD
         #pragma multi_compile _ LOD_FADE_CROSSFADE

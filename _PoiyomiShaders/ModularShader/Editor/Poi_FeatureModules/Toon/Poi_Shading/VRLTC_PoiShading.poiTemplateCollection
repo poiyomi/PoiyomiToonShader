@@ -316,7 +316,7 @@ if (!skipShading)
 	PoiLightingDependantModules(poiLight, poiFragData, mochieBRDFData, poiMesh, poiCam, poiMods);
 
 	// URP Lighting loop here
-	#if defined(_ADDITIONAL_LIGHTS)
+	#if defined(_ADDITIONAL_LIGHTS) || defined(_ADDITIONAL_LIGHTS_VERTEX)
 		// Forward+ loop
 		#if USE_CLUSTER_LIGHT_LOOP
 		uint poiForwardPlusLightCount = 0;

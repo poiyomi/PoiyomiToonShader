@@ -916,7 +916,7 @@ PoiInitStruct(MochieBRDFData, mochieBRDFData);
         {
             // Local LV highlights are evaluated separately below.
             specLight.direction = poiLight.unityLight.direction;
-            specLight.directColor = poiLight.unityLight.color.rgb * poiLight.attenDistance * poiLight.lightCookie;
+            specLight.directColor = PoiLVGrayscale(poiLight.unityLight.color.rgb * poiLight.attenDistance * poiLight.lightCookie);
             specLight.halfDir = PoiHalfDirection(specLight.direction, poiCam.eyeViewDir);
             specLight.nDotL = dot(poiMesh.normals[1], specLight.direction);
             specLight.vertexNDotL = dot(poiMesh.normals[0], specLight.direction);
@@ -1293,7 +1293,7 @@ PoiInitStruct(MochieBRDFData, mochieBRDFData);
         {
             // poiLight already carries LV light, which is added separately below, as in R&S.
             float3 ccHalfDir = Unity_SafeNormalize(poiLight.unityLight.direction + poiCam.eyeViewDir);
-            ccDirectColor = poiLight.unityLight.color.rgb * poiLight.attenDistance * poiLight.lightCookie;
+            ccDirectColor = PoiLVGrayscale(poiLight.unityLight.color.rgb * poiLight.attenDistance * poiLight.lightCookie);
             clearcoatNDotL = dot(clearcoatNormal, poiLight.unityLight.direction);
             clearcoatNDotH = dot(clearcoatNormal, ccHalfDir);
             ccLDotH = dot(poiLight.unityLight.direction, ccHalfDir);

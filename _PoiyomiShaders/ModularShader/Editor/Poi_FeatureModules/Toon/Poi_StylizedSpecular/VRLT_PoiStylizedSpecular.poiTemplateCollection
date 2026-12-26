@@ -322,7 +322,7 @@ _ReflectionCubeEnableLighting ("Enable Lighting (Fallback)", Range(0, 1)) = 1
 		[branch] if (PoiLightVolumesActive())
 		{
 			PoiLVUTSLight(poiFragData, poiLight, poiCam, blendedNormal,
-				poiLight.unityLight.color.rgb * poiLight.attenDistance * poiLight.lightCookie,
+				PoiLVGrayscale(poiLight.unityLight.color.rgb * poiLight.attenDistance * poiLight.lightCookie),
 				poiLight.unityLight.direction.xyz, poiLight.attenShadows, 1, specColorBase, specularMask);
 			if (_LightingLightVolumesSpecular > 0)
 			{
@@ -602,7 +602,7 @@ void PoiLVLilSpecular(PoiMesh mesh, PoiCam cam,
     float confidence = PoiLVStylizedSH(PoiLVL0, PoiLVL1r, PoiLVL1g, PoiLVL1b, volumeColor, volumeDirection);
     if (confidence > 1e-6)
     {
-        PoiLVLilLight(mesh, cam, volumeColor, volumeDirection, confidence,
+        PoiLVLilLight(mesh, cam, PoiLVGrayscale(volumeColor), volumeDirection, confidence,
             specular, roughness, normal, nv, tint);
     }
     float3 localColor, localDirection;
@@ -691,7 +691,7 @@ void lilReflection(inout PoiFragData poiFragData, PoiCam poiCam, PoiLight poiLig
                     [branch] if (PoiLightVolumesActive())
                     {
                         PoiLVLilLight(poiMesh, poiCam,
-                            poiLight.unityLight.color.rgb * poiLight.attenDistance * poiLight.lightCookie,
+                            PoiLVGrayscale(poiLight.unityLight.color.rgb * poiLight.attenDistance * poiLight.lightCookie),
                             poiLight.unityLight.direction.xyz, poiLight.attenShadowsStrength,
                             specular, roughness, specularN, specularNV, reflectionColor);
                         if (_LightingLightVolumesSpecular > 0)

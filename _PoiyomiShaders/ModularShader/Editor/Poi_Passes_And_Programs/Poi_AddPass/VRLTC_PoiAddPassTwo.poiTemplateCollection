@@ -22,9 +22,13 @@ Blend [_AddSrcBlend2] [_AddDstBlend2], [_AddSrcBlendAlpha2] [_AddDstBlendAlpha2]
 #T#AddTwoPassOnlyKeywords
 #pragma multi_compile_fwdadd_fullshadows
 #pragma multi_compile_instancing
-#pragma dynamic_branch _ FOG_LINEAR
-#pragma dynamic_branch _ FOG_EXP
-#pragma dynamic_branch _ FOG_EXP2
+#if UNITY_VERSION >= 202200
+    #pragma dynamic_branch _ FOG_LINEAR
+    #pragma dynamic_branch _ FOG_EXP
+    #pragma dynamic_branch _ FOG_EXP2
+#else
+    #pragma multi_compile_fragment _ FOG_LINEAR FOG_EXP FOG_EXP2
+#endif
 #define POI_PASS_ADD
 #define POI_PASS_ADDTWO
 

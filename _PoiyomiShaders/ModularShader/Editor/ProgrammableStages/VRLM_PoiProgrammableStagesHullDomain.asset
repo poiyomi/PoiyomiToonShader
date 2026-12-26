@@ -68,5 +68,10 @@ MonoBehaviour:
     - MOTION_VECTORS_PASS_PRAGMA_PROGRAMS
     NeedsVariant: 0
     Queue: 0
+  - Template: {fileID: -6646276136311783142, guid: 399815d215ff214418b182fc0ddb03e5, type: 3}
+    Keywords:
+    - TESSELLATION_FALLBACK
+    NeedsVariant: 0
+    Queue: 300
   Functions: []
   AdditionalSerializedData: 
